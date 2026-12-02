@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regenbooghuis Oostende — Lotto Bingo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter lettertype -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #F1F5F9;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+    }
+    .ball-btn {
+      transition: transform 0.12s ease;
+      user-select: none;
+    }
+    .ball-btn:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Toast meldingen container -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modaal bevestigings- en pincodevenster -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Bevestigen</h3>
+      <p id="modal-msg" class="text-sm text-slate-600 mt-1.5 whitespace-pre-line"></p>
+
+      <!-- Datumkiezer in modaal (voor 'Doe mee tot') -->
+      <div id="modal-date-box" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Doe mee tot en met (laat leeg om te wissen)</label>
+        <input type="date" id="modal-paid-date" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold">
+      </div>
+
+      <!-- Inschrijfperiode instellen in modaal -->
+      <div id="modal-reg-box" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+        <label class="flex items-center gap-2 text-xs font-extrabold text-emerald-950 cursor-pointer">
+          <input type="checkbox" id="modal-reg-check" checked onchange="document.getElementById('modal-reg-time').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600">
+          <span>Inschrijfperiode openen (eenmalig doorgeven)</span>
+        </label>
+        <input type="datetime-local" id="modal-reg-time" class="mt-2 w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-xs font-bold">
+      </div>
+
+      <!-- Beheerderspincode invoer -->
+      <div id="modal-pin-box" class="hidden mt-4">
+        <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Pincode</label>
+        <input type="password" id="modal-pin" inputmode="numeric" maxlength="10" placeholder="••••••" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-base font-extrabold tracking-widest">
+        <p id="modal-pin-err" class="hidden text-xs font-bold text-[#E30613] mt-1">Onjuiste pincode.</p>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700">Annuleren</button>
+        <button type="button" id="modal-ok" class="px-4 py-2 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-sm font-bold text-white">Bevestigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hoofdheader -->
+  <header class="bg-[#0F172A] text-white border-b-4 border-[#FFD100] sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold leading-tight">Regenbooghuis Oostende — Lotto Bingo</h1>
+        <p class="text-xs text-slate-300">Woensdag Trekkingen (1–45) • Eerste aan 10/10 wint!</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button onclick="setTab('stand')" id="tab-stand" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#FFD100] text-[#0F172A]">Tussenstand</button>
+          <button onclick="setTab('trekking')" id="tab-trekking" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white">Trekking</button>
+          <button onclick="setTab('spelers')" id="tab-spelers" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white">Spelers (<span id="badge-players">0</span>)</button>
+        </nav>
+        <button onclick="startNewRound()" class="px-3 py-2 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-xs sm:text-sm font-bold text-white shadow-sm">Nieuwe Ronde</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hoofdinhoud -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+    <!-- Inschrijfbanner (indien geopend) -->
+    <div id="reg-banner" class="hidden bg-emerald-600 text-white rounded-2xl p-4 shadow flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="bg-[#FFD100] text-[#0F172A] text-[10px] font-black uppercase px-2 py-0.5 rounded-full">Inschrijven Geopend</span>
+        <p id="reg-banner-text" class="text-xs sm:text-sm font-bold mt-1"></p>
+      </div>
+      <button onclick="setTab('spelers')" class="px-4 py-2 rounded-xl bg-white text-emerald-900 text-xs sm:text-sm font-extrabold hover:bg-emerald-50">Mijn 10 nummers doorgeven</button>
+    </div>
+
+    <!-- Statistiekenbalk & Beveiligd ADMIN-paneel -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-slate-400 block">Trekkingen</span>
+          <span id="stat-draws" class="text-base font-extrabold">0</span>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase text-slate-400 block">Gevallen cijfers</span>
+          <span id="stat-unique" class="text-base font-extrabold text-[#E30613]">0 / 45</span>
+        </div>
+        <div id="stat-latest"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Verborgen beheerknoppen (zichtbaar na pincode bij ADMIN) -->
+        <div id="admin-tools-panel" class="hidden flex flex-wrap items-center gap-2">
+          <button onclick="exportJSON()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">Back-up JSON</button>
+          <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700 cursor-pointer">
+            Herstellen <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+          </label>
+          <button onclick="updateDriveHTML()" title="Beveiligde update: zoekt en vervangt regenbooghuis-lotto-bingo -DATUM in je Google Drive-map met de datum van vandaag" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-extrabold text-white">🔒 Update HTML</button>
+          <button onclick="downloadPublicHTML()" class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-xs font-extrabold text-white">Download website-HTML</button>
+        </div>
+        <!-- Beveiligde ADMIN-knop -->
+        <button id="admin-panel-btn" onclick="toggleAdminTools()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-xs font-extrabold text-[#FFD100] shadow-sm transition">🔒 ADMIN</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: TUSSENSTAND -->
+    <section id="view-stand" class="space-y-5">
+      <!-- Alle getrokken cijfers -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Alle getrokken cijfers (klik op een bal om te filteren)</h2>
+          <button id="clear-num-filter" onclick="selectedFilterNum=null; renderAll()" class="hidden text-xs font-bold text-[#E30613] underline">Filter wissen</button>
+        </div>
+        <div id="all-balls-grid" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Gerangschikte tussenstand spelers -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Tussenstand spelers</h2>
+          <input id="player-search" type="text" placeholder="Zoek op naam speler..." oninput="renderStandings()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold w-full sm:w-56">
+        </div>
+        <div id="standings-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Eregalerij -->
+      <div id="hof-section" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500 mb-3">Eregalerij vorige winnaars</h2>
+        <div id="hof-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TREKKING -->
+    <section id="view-trekking" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <h2 class="text-base font-extrabold">Nieuwe woensdagtrekking invoeren</h2>
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Datum trekking</label>
+          <input type="date" id="draw-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-2">
+            <span>Kies 6 winnende cijfers:</span>
+            <span id="draw-count" class="text-[#E30613]">0 / 6 geselecteerd</span>
+          </div>
+          <div id="draw-picker" class="grid grid-cols-9 gap-1.5"></div>
+        </div>
+        <button onclick="saveDraw()" class="w-full py-2.5 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-white font-extrabold text-sm">Trekking Opslaan</button>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="text-base font-extrabold mb-3">Ingevoerde trekkingen</h2>
+        <div id="draws-history" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SPELERS -->
+    <section id="view-spelers" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold">Speler & 10 cijfers toevoegen</h2>
+          <button onclick="toggleAdminUnlock()" id="admin-unlock-btn" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Beheerder: ontgrendelen</button>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Naam deelnemer</label>
+          <input type="text" id="player-name" placeholder="Bijv. Jan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Doe mee tot (optioneel)</label>
+          <input type="date" id="player-paid-until" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+        </div>
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold mb-2">
+            <span>Kies 10 geluksgetallen (<span id="player-count" class="text-[#E30613]">0 / 10</span>):</span>
+            <button type="button" onclick="pickRandom10()" class="text-xs font-extrabold text-emerald-700 underline">10 willekeurig</button>
+          </div>
+          <div id="player-picker" class="grid grid-cols-9 gap-1.5"></div>
+        </div>
+        <button onclick="savePlayer()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Definitief Doorgeven (Vastzetten)</button>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold">Deelnemende kaarten</h2>
+          <button onclick="openRegSettings()" class="text-xs font-extrabold text-emerald-700 underline">Inschrijfperiode instellen</button>
+        </div>
+        <div id="players-manage-list" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'regenbooghuis_lotto_bingo_v1';
+    const ADMIN_PIN = '112233';
+
+    // Standaarddata met de 14 bestaande spelers en 5 trekkingen
+    const DEFAULT_STATE = {
+      "app": "Regenbooghuis Oostende - Lotto Bingo",
+      "exportedAt": "2026-12-01T10:32:00.000Z",
+      "players": [
+        {"id": "p_1796030361034", "name": "Dieter", "numbers": [8, 10, 15, 22, 23, 26, 30, 31, 40, 42], "paidUntil": ""},
+        {"id": "p_1796030432453", "name": "Philip", "numbers": [1, 8, 15, 17, 19, 26, 27, 30, 44, 45], "paidUntil": ""},
+        {"id": "p_1796030487839", "name": "Edie", "numbers": [1, 4, 7, 12, 16, 21, 24, 35, 39, 40], "paidUntil": ""},
+        {"id": "p_1796030863665", "name": "Jo", "numbers": [4, 7, 9, 12, 17, 19, 24, 31, 35, 43], "paidUntil": ""},
+        {"id": "p_1796030928413", "name": "Isabelle", "numbers": [1, 3, 7, 9, 12, 17, 22, 27, 33, 45], "paidUntil": ""},
+        {"id": "p_1796030983530", "name": "Facteur", "numbers": [1, 4, 12, 13, 18, 24, 27, 31, 34, 38], "paidUntil": ""},
+        {"id": "p_1796031032023", "name": "Tamtje", "numbers": [10, 20, 25, 28, 30, 32, 35, 38, 40, 42], "paidUntil": ""},
+        {"id": "p_1796031113428", "name": "Patje", "numbers": [24, 26, 29, 33, 34, 36, 39, 43, 44, 45], "paidUntil": ""},
+        {"id": "p_1796031189636", "name": "Jan&Nicole", "numbers": [3, 5, 9, 10, 11, 16, 28, 31, 37, 42], "paidUntil": ""},
+        {"id": "p_1796031257582", "name": "S. Ronny", "numbers": [2, 6, 10, 11, 15, 17, 27, 28, 30, 44], "paidUntil": ""},
+        {"id": "p_1796031307267", "name": "Liam", "numbers": [6, 7, 10, 16, 26, 30, 36, 40, 42, 45], "paidUntil": ""},
+        {"id": "p_1796031400571", "name": "Anick", "numbers": [2, 6, 10, 13, 16, 21, 27, 30, 36, 41], "paidUntil": ""},
+        {"id": "p_1796031449580", "name": "Thiery", "numbers": [3, 6, 11, 19, 22, 24, 31, 35, 39, 42], "paidUntil": ""},
+        {"id": "p_1796031489629", "name": "Jeffrey", "numbers": [1, 5, 9, 13, 19, 24, 32, 38, 41, 45], "paidUntil": ""}
+      ],
+      "draws": [
+        {"id": "d_1796030294323", "date": "2026-10-28", "numbers": [4, 7, 9, 17, 34, 38]},
+        {"id": "d_1796030594693", "date": "2026-11-04", "numbers": [13, 14, 25, 27, 35, 40]},
+        {"id": "d_1796030642296", "date": "2026-11-11", "numbers": [5, 6, 8, 9, 16, 31]},
+        {"id": "d_1796030672477", "date": "2026-11-18", "numbers": [4, 6, 16, 30, 36, 39]},
+        {"id": "d_1796030715772", "date": "2026-11-25", "numbers": [4, 19, 27, 28, 31, 39]}
+      ],
+      "hallOfFame": [],
+      "registration": {"open": false, "deadline": ""}
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || DEFAULT_STATE;
+    let drawSelection = new Set();
+    let playerSelection = new Set();
+    let selectedFilterNum = null;
+    let adminUnlocked = false;
+    let adminToolsVisible = false;
+    let savedHtmlHandle = null;
+    let driveDirHandle = null;
+
+    // Opslaan in localStorage en interface verversen
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    // Korte melding rechtsonder tonen
+    function toast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isPaymentExpired(paidUntil) {
+      if (!paidUntil) return false;
+      return todayISO() > paidUntil;
+    }
+
+    function formatDateNL(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    // Universeel modaal venster voor bevestiging en pincodecontrole
+    function askConfirm({ title, msg, needPin = false, showReg = false, showDate = false, initialDate = '', onConfirm }) {
+      const ov = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').textContent = msg;
+      document.getElementById('modal-pin-box').classList.toggle('hidden', !needPin);
+      document.getElementById('modal-reg-box').classList.toggle('hidden', !showReg);
+      document.getElementById('modal-date-box').classList.toggle('hidden', !showDate);
+      if (showDate) document.getElementById('modal-paid-date').value = initialDate || '';
+      const pinInput = document.getElementById('modal-pin');
+      pinInput.value = '';
+      document.getElementById('modal-pin-err').classList.add('hidden');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      if (needPin) setTimeout(() => pinInput.focus(), 50);
+
+      const close = () => {
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+      };
+
+      const submit = () => {
+        if (needPin && pinInput.value !== ADMIN_PIN) {
+          document.getElementById('modal-pin-err').classList.remove('hidden');
+          pinInput.focus();
+          return;
+        }
+        const pickedDate = showDate ? document.getElementById('modal-paid-date').value : null;
+        close();
+        onConfirm(pickedDate);
+      };
+
+      document.getElementById('modal-cancel').onclick = close;
+      document.getElementById('modal-ok').onclick = submit;
+      pinInput.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submit();
+        }
+      };
+    }
+
+    // Openen/sluiten van de beveiligde ADMIN-knoppenbalk
+    function toggleAdminTools() {
+      if (adminToolsVisible) {
+        adminToolsVisible = false;
+        document.getElementById('admin-tools-panel').classList.add('hidden');
+        document.getElementById('admin-panel-btn').textContent = '🔒 ADMIN';
+        toast('ADMIN-paneel gesloten.');
+        return;
+      }
+      askConfirm({
+        title: '🔒 ADMIN-paneel openen',
+        msg: 'Voer de beheerderspincode in om toegang te krijgen tot Back-up, Herstellen en HTML-updates.',
+        needPin: true,
+        onConfirm: () => {
+          adminToolsVisible = true;
+          document.getElementById('admin-tools-panel').classList.remove('hidden');
+          document.getElementById('admin-panel-btn').textContent = '🔓 ADMIN (Sluiten)';
+          toast('ADMIN-paneel ontgrendeld!');
+        }
+      });
+    }
+
+    // 'Doe mee tot' datum bewerken van een speler
+    function editPlayerPaidDate(id) {
+      const player = state.players.find(p => p.id === id);
+      if (!player) return;
+      askConfirm({
+        title: `Deelname instellen — ${player.name}`,
+        msg: 'Kies tot welke datum deze speler meedoet (beveiligd met pincode).',
+        needPin: true,
+        showDate: true,
+        initialDate: player.paidUntil || '',
+        onConfirm: (newDate) => {
+          player.paidUntil = newDate || '';
+          persist();
+          toast(newDate ? `Doe mee tot ${formatDateNL(newDate)} opgeslagen!` : 'Einddatum gewist.');
+        }
+      });
+    }
+
+    function isRegOpen() {
+      if (!state.registration || !state.registration.open) return false;
+      if (state.registration.deadline && new Date() > new Date(state.registration.deadline)) {
+        state.registration.open = false;
+        return false;
+      }
+      return true;
+    }
+
+    // Wisselen tussen tabs
+    function setTab(tab) {
+      ['stand', 'trekking', 'spelers'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = t === tab
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#FFD100] text-[#0F172A]'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white';
+      });
+    }
+
+    // Renderen van 1-45 nummerkiezers
+    function renderPickers() {
+      const dp = document.getElementById('draw-picker');
+      dp.innerHTML = Array.from({length: 45}, (_, i) => i + 1).map(n => {
+        const active = drawSelection.has(n);
+        return `<button type="button" onclick="toggleDrawNum(${n})" class="ball-btn h-9 rounded-lg text-xs font-extrabold ${active ? 'bg-[#E30613] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">${n}</button>`;
+      }).join('');
+      document.getElementById('draw-count').textContent = `${drawSelection.size} / 6 geselecteerd`;
+
+      const pp = document.getElementById('player-picker');
+      pp.innerHTML = Array.from({length: 45}, (_, i) => i + 1).map(n => {
+        const active = playerSelection.has(n);
+        return `<button type="button" onclick="togglePlayerNum(${n})" class="ball-btn h-9 rounded-lg text-xs font-extrabold ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">${n}</button>`;
+      }).join('');
+      document.getElementById('player-count').textContent = `${playerSelection.size} / 10`;
+    }
+
+    function toggleDrawNum(n) {
+      if (drawSelection.has(n)) drawSelection.delete(n);
+      else if (drawSelection.size < 6) drawSelection.add(n);
+      renderPickers();
+    }
+
+    function togglePlayerNum(n) {
+      if (playerSelection.has(n)) playerSelection.delete(n);
+      else if (playerSelection.size < 10) playerSelection.add(n);
+      renderPickers();
+    }
+
+    function pickRandom10() {
+      playerSelection.clear();
+      while (playerSelection.size < 10) {
+        playerSelection.add(Math.floor(Math.random() * 45) + 1);
+      }
+      renderPickers();
+    }
+
+    // Nieuwe trekking opslaan
+    function saveDraw() {
+      const date = document.getElementById('draw-date').value;
+      if (!date || drawSelection.size !== 6) return toast('Kies een datum en exact 6 cijfers.');
+      askConfirm({
+        title: 'Trekking opslaan',
+        msg: `Bevestig trekking van ${date}: ${[...drawSelection].sort((a,b)=>a-b).join(', ')}`,
+        needPin: true,
+        onConfirm: () => {
+          state.draws.push({ id: 'd_' + Date.now(), date, numbers: [...drawSelection].sort((a,b)=>a-b) });
+          state.draws.sort((a,b) => a.date.localeCompare(b.date));
+          if (state.registration) state.registration.open = false;
+          drawSelection.clear();
+          persist();
+          toast('Trekking opgeslagen!');
+        }
+      });
+    }
+
+    function deleteDraw(id) {
+      askConfirm({
+        title: 'Trekking verwijderen',
+        msg: 'Weet je zeker dat je deze trekking wilt verwijderen?',
+        needPin: true,
+        onConfirm: () => {
+          state.draws = state.draws.filter(d => d.id !== id);
+          persist();
+          toast('Trekking verwijderd.');
+        }
+      });
+    }
+
+    // Nieuwe speler opslaan
+    function savePlayer() {
+      if (!isRegOpen() && !adminUnlocked) {
+        return toast('Inschrijven is gesloten. Ontgrendel eerst als beheerder.');
+      }
+      const name = document.getElementById('player-name').value.trim();
+      const paidUntil = document.getElementById('player-paid-until').value || '';
+      if (!name || playerSelection.size !== 10) return toast('Vul een naam in en kies exact 10 cijfers.');
+      const nums = [...playerSelection].sort((a,b)=>a-b);
+      askConfirm({
+        title: 'Kaart definitief vastzetten',
+        msg: `Speler: ${name}\nNummers: ${nums.join(', ')}${paidUntil ? `\nDoe mee tot: ${formatDateNL(paidUntil)}` : ''}\n\nNa bevestigen staan je nummers vast!`,
+        onConfirm: () => {
+          state.players.push({ id: 'p_' + Date.now(), name, numbers: nums, paidUntil });
+          document.getElementById('player-name').value = '';
+          document.getElementById('player-paid-until').value = '';
+          playerSelection.clear();
+          persist();
+          toast(`${name} is toegevoegd en vastgezet!`);
+        }
+      });
+    }
+
+    function deletePlayer(id) {
+      askConfirm({
+        title: 'Speler verwijderen',
+        msg: 'Deze speler en kaart verwijderen?',
+        needPin: true,
+        onConfirm: () => {
+          state.players = state.players.filter(p => p.id !== id);
+          persist();
+          toast('Speler verwijderd.');
+        }
+      });
+    }
+
+    function toggleAdminUnlock() {
+      if (adminUnlocked) {
+        adminUnlocked = false;
+        renderAll();
+        return;
+      }
+      askConfirm({
+        title: 'Beheerder ontgrendelen',
+        msg: 'Voer de pincode in om kaarten te beheren buiten de inschrijfperiode.',
+        needPin: true,
+        onConfirm: () => {
+          adminUnlocked = true;
+          renderAll();
+          toast('Beheermodus ontgrendeld.');
+        }
+      });
+    }
+
+    function openRegSettings() {
+      askConfirm({
+        title: 'Inschrijfperiode instellen',
+        msg: 'Stel een deadline in waarbinnen spelers hun 10 nummers eenmalig kunnen doorgeven.',
+        needPin: true,
+        showReg: true,
+        onConfirm: () => {
+          const open = document.getElementById('modal-reg-check').checked;
+          const deadline = document.getElementById('modal-reg-time').value;
+          state.registration = { open, deadline };
+          persist();
+          toast(open ? 'Inschrijfperiode geopend!' : 'Inschrijfperiode gesloten.');
+        }
+      });
+    }
+
+    function startNewRound() {
+      askConfirm({
+        title: 'Nieuwe Ronde starten',
+        msg: 'Alle huidige trekkingen worden gewist (eventuele 10/10 winnaars gaan naar de Eregalerij).',
+        needPin: true,
+        showReg: true,
+        onConfirm: () => {
+          const allDrawn = new Set(state.draws.flatMap(d => d.numbers));
+          const winners = state.players.filter(p => p.numbers.every(n => allDrawn.has(n)));
+          if (winners.length) {
+            state.hallOfFame = state.hallOfFame || [];
+            winners.forEach(w => state.hallOfFame.unshift({
+              name: w.name,
+              date: new Date().toLocaleDateString('nl-BE'),
+              drawsCount: state.draws.length
+            }));
+          }
+          state.draws = [];
+          state.players = [];
+          const open = document.getElementById('modal-reg-check').checked;
+          const deadline = document.getElementById('modal-reg-time').value;
+          state.registration = { open, deadline };
+          persist();
+          toast('Nieuwe ronde gestart!');
+        }
+      });
+    }
+
+    function renderPaidBadge(p, interactive = true) {
+      const expired = isPaymentExpired(p.paidUntil);
+      const label = p.paidUntil
+        ? (expired ? `⚠️ Verlopen: ${formatDateNL(p.paidUntil)}` : `Doe mee tot: ${formatDateNL(p.paidUntil)}`)
+        : 'Doe mee tot: —';
+      const style = expired
+        ? 'bg-red-600 text-white border-red-700'
+        : (p.paidUntil ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-white text-slate-600 border-slate-300');
+      if (!interactive) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${style}">${label}</span>`;
+      }
+      return `<button type="button" onclick="editPlayerPaidDate('${p.id}')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 ${style}">🔒 ${label}</button>`;
+    }
+
+    function renderStandings() {
+      const allDrawn = new Set(state.draws.flatMap(d => d.numbers));
+      const latest = state.draws[state.draws.length - 1];
+      const latestSet = new Set(latest ? latest.numbers : []);
+      const q = document.getElementById('player-search').value.trim().toLowerCase();
+
+      document.getElementById('clear-num-filter').classList.toggle('hidden', !selectedFilterNum);
+      document.getElementById('all-balls-grid').innerHTML = [...allDrawn].sort((a,b)=>a-b).map(n => {
+        const isNew = latestSet.has(n);
+        const sel = selectedFilterNum === n;
+        return `<button onclick="selectedFilterNum = (selectedFilterNum===${n}?null:${n}); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ${isNew ? 'ring-2 ring-amber-400' : ''} ${sel ? 'ring-4 ring-slate-900 scale-110' : ''}">${n}${isNew ? '<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span>' : ''}</button>`;
+      }).join('') || '<span class="text-xs text-slate-400">Nog geen cijfers getrokken.</span>';
+
+      const ranked = state.players.map(p => ({
+        ...p,
+        hits: p.numbers.filter(n => allDrawn.has(n)).length,
+        newHits: p.numbers.filter(n => latestSet.has(n)).length
+      })).filter(p => (!q || p.name.toLowerCase().includes(q)) && (!selectedFilterNum || p.numbers.includes(selectedFilterNum)))
+        .sort((a,b) => b.hits - a.hits || a.name.localeCompare(b.name));
+
+      document.getElementById('standings-list').innerHTML = ranked.map((p, idx) => {
+        const expired = isPaymentExpired(p.paidUntil);
+        const cardStyle = expired
+          ? 'bg-red-100 border-red-500 ring-1 ring-red-400'
+          : (p.hits === 10 ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200');
+        return `
+        <div class="p-3.5 rounded-xl border ${cardStyle} flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg ${expired ? 'bg-red-700' : 'bg-slate-900'} text-white text-xs font-extrabold flex items-center justify-center">${idx+1}</span>
+            <div>
+              <div class="font-extrabold text-sm ${expired ? 'text-red-950' : 'text-slate-900'}">${p.name} ${p.hits === 10 ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px]">BINGO!</span>' : ''} ${p.newHits > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+${p.newHits} nieuw</span>` : ''}</div>
+              <div class="text-[11px] font-bold ${expired ? 'text-red-800' : 'text-slate-500'}">${p.hits} / 10 goed</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${renderPaidBadge(p, true)}
+            <div class="flex flex-wrap gap-1.5">
+              ${p.numbers.map(n => {
+                const hit = allDrawn.has(n);
+                const isNew = latestSet.has(n);
+                return `<button onclick="selectedFilterNum = (selectedFilterNum===${n}?null:${n}); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center ${hit ? 'bg-[#E30613] text-white shadow' : 'bg-white border border-slate-300 text-slate-700'} ${isNew ? 'ring-2 ring-amber-400' : ''}">${n}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('') || '<p class="text-xs text-slate-400">Geen spelers gevonden.</p>';
+    }
+
+    function renderAll() {
+      const open = isRegOpen();
+      const banner = document.getElementById('reg-banner');
+      banner.classList.toggle('hidden', !open);
+      if (open) {
+        document.getElementById('reg-banner-text').textContent = state.registration.deadline
+          ? `Geef nu zelf jouw 10 geluksgetallen door (sluit op ${state.registration.deadline.replace('T', ' om ')})!`
+          : 'Geef nu zelf jouw 10 geluksgetallen door!';
+      }
+
+      document.getElementById('admin-unlock-btn').textContent = adminUnlocked ? 'Beheerder: ontgrendeld' : 'Beheerder: ontgrendelen';
+      document.getElementById('badge-players').textContent = state.players.length;
+      document.getElementById('stat-draws').textContent = state.draws.length;
+
+      const allDrawn = new Set(state.draws.flatMap(d => d.numbers));
+      document.getElementById('stat-unique').textContent = `${allDrawn.size} / 45`;
+
+      const latest = state.draws[state.draws.length - 1];
+      document.getElementById('stat-latest').innerHTML = latest
+        ? `<span class="text-[11px] font-bold uppercase text-slate-400 block">Laatste (${latest.date})</span><span class="text-xs font-extrabold text-slate-800">${latest.numbers.join(' - ')}</span>`
+        : '';
+
+      document.getElementById('draws-history').innerHTML = [...state.draws].reverse().map((d, i) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #${state.draws.length - i} • ${d.date}</div>
+            <div class="flex flex-wrap gap-1.5">${d.numbers.map(n => `<span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">${n}</span>`).join('')}</div>
+          </div>
+          <button onclick="deleteDraw('${d.id}')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">Nog geen trekkingen ingevoerd.</p>';
+
+      document.getElementById('players-manage-list').innerHTML = state.players.map(p => {
+        const expired = isPaymentExpired(p.paidUntil);
+        return `
+        <div class="p-3 rounded-xl border ${expired ? 'bg-red-100 border-red-400' : 'bg-slate-50 border-slate-200'} flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold ${expired ? 'text-red-950' : 'text-slate-900'}">${p.name} <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
+            <div class="text-[11px] font-bold ${expired ? 'text-red-800' : 'text-slate-500'} mt-0.5">${p.numbers.join(' • ')}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            ${renderPaidBadge(p, true)}
+            <button onclick="deletePlayer('${p.id}')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
+          </div>
+        </div>
+      `;
+      }).join('') || '<p class="text-xs text-slate-400">Nog geen spelers.</p>';
+
+      const hof = state.hallOfFame || [];
+      document.getElementById('hof-section').classList.toggle('hidden', hof.length === 0);
+      document.getElementById('hof-list').innerHTML = hof.map(w => `
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-950 flex justify-between">
+          <span>🏆 ${w.name}</span><span>${w.date} (${w.drawsCount} trekkingen)</span>
+        </div>
+      `).join('');
+
+      renderPickers();
+      renderStandings();
+    }
+
+    // Back-up JSON exporteren
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `regenbooghuis-lotto-bingo-${todayISO()}.json`;
+      a.click();
+    }
+
+    // Back-up JSON herstellen
+    function importJSON(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.players || !parsed.draws) throw new Error();
+          state = parsed;
+          persist();
+          toast('Back-up hersteld!');
+        } catch {
+          toast('Ongeldig JSON-bestand.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Publieke website-HTML opbouwen
+    function buildPublicHTML() {
+      const allDrawn = [...new Set(state.draws.flatMap(d => d.numbers))].sort((a,b)=>a-b);
+      const latest = state.draws[state.draws.length - 1];
+      const latestSet = new Set(latest ? latest.numbers : []);
+      const ranked = state.players.map(p => ({
+        ...p,
+        hits: p.numbers.filter(n => allDrawn.includes(n)).length,
+        newHits: p.numbers.filter(n => latestSet.has(n)).length,
+        expired: isPaymentExpired(p.paidUntil)
+      })).sort((a,b) => b.hits - a.hits || a.name.localeCompare(b.name));
+
+      return `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regenbooghuis Oostende — Lotto Bingo</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-slate-100 text-slate-900 p-4 sm:p-8 font-sans"><div class="max-w-4xl mx-auto space-y-6"><header class="bg-slate-900 text-white p-5 rounded-2xl border-b-4 border-yellow-400"><h1 class="text-xl font-extrabold">Regenbooghuis Oostende — Lotto Bingo</h1><p class="text-xs text-slate-300 mt-1">${state.draws.length} trekkingen • ${state.players.length} deelnemers • Bijgewerkt op ${formatDateNL(todayISO())}</p></header><section class="bg-white p-5 rounded-2xl shadow-sm"><h2 class="text-xs font-extrabold uppercase text-slate-500 mb-3">Alle getrokken nummers (${allDrawn.length}/45)</h2><div class="flex flex-wrap gap-2">${allDrawn.map(n => `<span class="w-9 h-9 rounded-full bg-red-600 text-white font-extrabold text-sm flex items-center justify-center ${latestSet.has(n)?'ring-2 ring-amber-400':''}">${n}</span>`).join('')}</div></section><section class="bg-white p-5 rounded-2xl shadow-sm"><h2 class="text-xs font-extrabold uppercase text-slate-500 mb-3">Alle woensdagtrekkingen</h2><div class="grid sm:grid-cols-2 gap-3">${state.draws.map((d,i)=>`<div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs font-bold mb-1.5">Trekking #${i+1} • ${d.date}</div><div class="flex gap-1.5">${d.numbers.map(n=>`<span class="w-7 h-7 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center">${n}</span>`).join('')}</div></div>`).join('')}</div></section><section class="bg-white p-5 rounded-2xl shadow-sm space-y-3"><h2 class="text-xs font-extrabold uppercase text-slate-500">Tussenstand</h2>${ranked.map((p,i)=>{
+        const paidBadge = p.paidUntil
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${p.expired ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-900'}">${p.expired ? '⚠️ Verlopen: ' : 'Doe mee tot: '}${formatDateNL(p.paidUntil)}</span>`
+          : '';
+        return `<div class="p-3.5 rounded-xl border ${p.expired ? 'bg-red-100 border-red-500' : 'bg-slate-50'} flex flex-wrap justify-between items-center gap-2"><div><span class="font-extrabold text-sm ${p.expired ? 'text-red-950' : ''}">${i+1}. ${p.name}</span> <span class="text-xs font-bold ${p.expired ? 'text-red-800' : 'text-slate-500'}">(${p.hits}/10)</span></div><div class="flex flex-wrap items-center gap-2">${paidBadge}<div class="flex flex-wrap gap-1">${p.numbers.map(n=>`<span class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center ${allDrawn.includes(n)?'bg-red-600 text-white':'bg-white border'}">${n}</span>`).join('')}</div></div></div>`;
+      }).join('')}</section></div></body></html>`;
+    }
+
+    // HTML bijwerken in Google Drive-map
+    function updateDriveHTML() {
+      const today = todayISO();
+      const targetName = `regenbooghuis-lotto-bingo -${today}.html`;
+      askConfirm({
+        title: '🔒 Update HTML in Google Drive',
+        msg: `Zoekt in de gekozen Google Drive-map naar elk bestand dat begint met "regenbooghuis-lotto-bingo -" (of "regenboohhuis-lotto-bingo -"), vervangt de oude datum door vandaag (${today}) en slaat de nieuwste stand op als:\n${targetName}`,
+        needPin: true,
+        onConfirm: async () => {
+          const html = buildPublicHTML();
+          if (window.showDirectoryPicker) {
+            try {
+              if (!driveDirHandle) {
+                driveDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+              }
+              const oldFiles = [];
+              for await (const [name, handle] of driveDirHandle.entries()) {
+                if (handle.kind === 'file' && /^regenboo[gh]huis-lotto-bingo\s*-/i.test(name)) {
+                  oldFiles.push(name);
+                }
+              }
+              const newHandle = await driveDirHandle.getFileHandle(targetName, { create: true });
+              const writable = await newHandle.createWritable();
+              await writable.write(html);
+              await writable.close();
+
+              for (const oldName of oldFiles) {
+                if (oldName !== targetName) {
+                  try { await driveDirHandle.removeEntry(oldName); } catch (_) {}
+                }
+              }
+              toast(`Bijgewerkt in Google Drive: ${targetName}`);
+              return;
+            } catch (e) {
+              if (e.name === 'AbortError') return;
+              driveDirHandle = null;
+            }
+          }
+
+          const blob = new Blob([html], { type: 'text/html' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = targetName;
+          a.click();
+          toast(`Gedownload als ${targetName}`);
+        }
+      });
+    }
+
+    // Publieke HTML downloaden/opslaan
+    async function downloadPublicHTML() {
+      const html = buildPublicHTML();
+      const suggested = `regenbooghuis-lotto-bingo -${todayISO()}.html`;
+
+      if (window.showSaveFilePicker) {
+        try {
+          if (!savedHtmlHandle) {
+            savedHtmlHandle = await window.showSaveFilePicker({
+              suggestedName: suggested,
+              types: [{ description: 'HTML-bestand', accept: { 'text/html': ['.html'] } }]
+            });
+          }
+          const writable = await savedHtmlHandle.createWritable();
+          await writable.write(html);
+          await writable.close();
+          toast('Website-HTML rechtstreeks opgeslagen in Google Drive!');
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+          savedHtmlHandle = null;
+        }
+      }
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = suggested;
+      a.click();
+    }
+
+    document.getElementById('draw-date').value = todayISO();
+    renderAll();
+  </script>
+</body>
+</html>
