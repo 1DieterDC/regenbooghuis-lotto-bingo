@@ -1,832 +1,50 @@
 <!DOCTYPE html>
-<html lang="nl"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNDg0Mjg4NDAyNzYwMzI2Nzg0MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2UyMTdhMTZiM2JjYmI0YTBfaW5kZXguaHRtbC0yNTcifSwiZXhwIjoxNzk2MjYzNDcxLCJpYXQiOjE3OTYyNTk4NzEsImFsZyI6IlJTMjU2In0.VVDZ2LGNH4bKKm31sECXks65tcBrXMYj6XaA1SvP4JJR1LoBIiqUH5dIdbrqqZjyGK3Cjrok6NOALRr6mXavwx3cz0WIJzwTz-yEfvnOyUepwwQlMOuxyQQ4BCLFD2_wRjSnGp70IebK6GwpNq1uTcgV9Qr2Giktb_BsvnCaSjUO9TfwxX9Zl6PHrSSVjm1fKpTBmXzvDV2owQZFDSCbQ3814Zd3UAoOCQgR7AH6un4v2Wj94qcl3iCP8zj7RVWWVky1i5cDpG9k_lUnvcMrR32--6plyPXbfIBJM0qW3zDb5xGULcZjgpguZotyX0yTVfrBSL6et4FLbf6MW-APEQ","c_e217a16b3bcbb4a0_index.html-257")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="nl" class="dark">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regenbooghuis Oostende — Lotto Bingo</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    // Zet dark mode standaard aan, tenzij de gebruiker expliciet 'light' heeft opgeslagen
+    if (localStorage.getItem('regenbooghuis_theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background: #F1F5F9; color: #0F172A; font-family: 'Inter', sans-serif; }
+    body { background: #F1F5F9; color: #0F172A; font-family: 'Inter', sans-serif; transition: background-color 0.2s ease, color 0.2s ease; }
+    html.dark body { background: #020617; color: #F8FAFC; }
+
+    /* Donkere modus overrides voor kaarten, invoervelden en modals */
+    html.dark .bg-white { background-color: #0F172A !important; }
+    html.dark .logo-badge { background-color: #FFFFFF !important; }
+    html.dark .bg-slate-50 { background-color: #1E293B !important; }
+    html.dark .bg-slate-100 { background-color: #1E293B !important; }
+    html.dark .hover\:bg-slate-200:hover { background-color: #334155 !important; }
+    html.dark .border-slate-200 { border-color: #334155 !important; }
+    html.dark .border-slate-300 { border-color: #475569 !important; }
+    html.dark .text-slate-900 { color: #F8FAFC !important; }
+    html.dark .text-slate-800 { color: #E2E8F0 !important; }
+    html.dark .text-slate-700 { color: #CBD5E1 !important; }
+    html.dark .text-slate-600 { color: #94A3B8 !important; }
+    html.dark .text-slate-500 { color: #94A3B8 !important; }
+    html.dark input { background-color: #020617 !important; color: #F8FAFC !important; border-color: #475569 !important; color-scheme: dark; }
+    html.dark .bg-emerald-50\/60 { background-color: rgba(6, 78, 59, 0.35) !important; }
+    html.dark .bg-amber-50 { background-color: rgba(120, 53, 15, 0.35) !important; }
+    html.dark .bg-red-100 { background-color: rgba(127, 29, 29, 0.45) !important; }
+    html.dark .text-red-950 { color: #FECACA !important; }
+    html.dark .text-red-800 { color: #FCA5A5 !important; }
+    html.dark .text-amber-950 { color: #FDE68A !important; }
+
     .ball-btn { transition: transform 0.12s ease; user-select: none; }
     .ball-btn:active { transform: scale(0.92); }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-4{bottom:1rem}.right-4{right:1rem}.top-0{top:0px}.-right-2{right:-0.5rem}.-top-2{top:-0.5rem}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mb-1\.5{margin-bottom:0.375rem}.ml-1{margin-left:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-4{height:1rem}.h-2{height:0.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-4{width:1rem}.w-full{width:100%}.w-28{width:7rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-9{grid-template-columns:repeat(9, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-1{gap:0.25rem}.gap-2\.5{gap:0.625rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.whitespace-pre-line{white-space:pre-line}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-b-4{border-bottom-width:4px}.border-\[\#FFD100\]{--tw-border-opacity:1;border-color:rgb(255 209 0 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.bg-\[\#0F172A\]{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-\[\#E30613\]{--tw-bg-opacity:1;background-color:rgb(227 6 19 / var(--tw-bg-opacity, 1))}.bg-\[\#FFD100\]{--tw-bg-opacity:1;background-color:rgb(255 209 0 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-3{padding:0.75rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[8px\]{font-size:8px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.tracking-widest{letter-spacing:0.1em}.text-\[\#0F172A\]{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-\[\#E30613\]{--tw-text-opacity:1;color:rgb(227 6 19 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.accent-emerald-600{accent-color:#059669}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-amber-400{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36 / var(--tw-ring-opacity, 1))}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.hover\:bg-\[\#B8000B\]:hover{--tw-bg-opacity:1;background-color:rgb(184 0 11 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-800:hover{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.hover\:text-\[\#E30613\]:hover{--tw-text-opacity:1;color:rgb(227 6 19 / var(--tw-text-opacity, 1))}.hover\:opacity-90:hover{opacity:0.9}@media (min-width: 640px){.sm\:w-56{width:14rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}</style></head>
-<body class="min-h-screen flex flex-col">
+</head>
+<body class="min-h-screen flex flex-col dark">
   <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Hoofdmodal -->
@@ -834,13 +52,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
       <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">🔒 Bijgewerkte index.html downloaden</h3>
       <p id="modal-msg" class="text-sm text-slate-600 mt-1.5 whitespace-pre-line">Voer de beheerderspincode in om het bijgewerkte bestand te downloaden.</p>
-      <div id="modal-date-box" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div id="modal-date-box" class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hidden">
         <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Doe mee tot en met (laat leeg om te wissen)</label>
         <input type="date" id="modal-paid-date" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold">
       </div>
       <div id="modal-reg-box" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
         <label class="flex items-center gap-2 text-xs font-extrabold text-emerald-950 cursor-pointer">
-          <input type="checkbox" id="modal-reg-check" checked="" onchange="document.getElementById('modal-reg-time').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600">
+          <input type="checkbox" id="modal-reg-check" checked onchange="document.getElementById('modal-reg-time').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600">
           <span>Inschrijfperiode openen (eenmalig doorgeven)</span>
         </label>
         <input type="datetime-local" id="modal-reg-time" class="mt-2 w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-xs font-bold">
@@ -857,18 +75,71 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </div>
   </div>
 
+  <!-- Header met logo van Ontmoetingscentrum Regenbooghuis aan zee -->
   <header class="bg-[#0F172A] text-white border-b-4 border-[#FFD100] sticky top-0 z-30 shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-base sm:text-lg font-extrabold leading-tight">Regenbooghuis Oostende — Lotto Bingo</h1>
-        <p class="text-xs text-slate-300">Woensdag Trekkingen (1–45) • Eerste aan 10/10 wint!</p>
+      <div class="flex items-center gap-3">
+        <!-- Witte afgeronde logo-badge met ingebedde haarscherpe SVG -->
+        <div class="logo-badge bg-white px-2.5 py-1.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center" title="ontmoetingscentrum Regenbooghuis — aan zee —">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 155" class="h-10 sm:h-11 w-auto block" role="img" aria-label="ontmoetingscentrum Regenbooghuis — aan zee —">
+            <defs>
+              <filter id="rbh-glow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#ffffff" flood-opacity="1"/>
+                <feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#ffffff" flood-opacity="1"/>
+              </filter>
+            </defs>
+
+            <!-- Regenboog penseelstreken rechts -->
+            <g stroke-linecap="round" opacity="0.95">
+              <!-- Geel -->
+              <path d="M 225 94 Q 252 38 318 14" stroke="#FACC15" stroke-width="11" fill="none"/>
+              <path d="M 221 97 Q 250 43 324 18" stroke="#FDE047" stroke-width="4" fill="none"/>
+              <!-- Oranje -->
+              <path d="M 222 104 Q 256 50 330 28" stroke="#F97316" stroke-width="11" fill="none"/>
+              <path d="M 218 108 Q 255 56 335 33" stroke="#FB923C" stroke-width="4" fill="none"/>
+              <!-- Rood -->
+              <path d="M 220 115 Q 262 63 340 44" stroke="#E11D48" stroke-width="11" fill="none"/>
+              <path d="M 216 119 Q 260 68 344 49" stroke="#F43F5E" stroke-width="3.5" fill="none"/>
+              <!-- Groen -->
+              <path d="M 224 124 Q 270 76 346 61" stroke="#4ADE80" stroke-width="11" fill="none"/>
+              <path d="M 220 128 Q 268 81 350 66" stroke="#22C55E" stroke-width="4.5" fill="none"/>
+              <!-- Lichtblauw / Cyaan -->
+              <path d="M 226 135 Q 278 90 350 78" stroke="#0284C7" stroke-width="11" fill="none"/>
+              <path d="M 222 138 Q 275 95 354 83" stroke="#38BDF8" stroke-width="4" fill="none"/>
+              <!-- Paars -->
+              <path d="M 244 140 Q 292 103 348 94" stroke="#7E22CE" stroke-width="10" fill="none"/>
+              <path d="M 240 143 Q 290 107 352 98" stroke="#9333EA" stroke-width="3.5" fill="none"/>
+              <!-- Donkerblauw -->
+              <path d="M 264 144 Q 306 115 346 110" stroke="#1E3A8A" stroke-width="10" fill="none"/>
+              <path d="M 260 147 Q 305 119 350 114" stroke="#1D4ED8" stroke-width="3.5" fill="none"/>
+            </g>
+
+            <!-- Bovenregel: ontmoetingscentrum -->
+            <text x="148" y="45" text-anchor="middle" fill="#64748B" font-family="'Inter', system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="1.4">ontmoetingscentrum</text>
+
+            <!-- Hoofdwoord: Regenbooghuis met witte gloed over de penseelstreken -->
+            <text x="16" y="88" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="34" font-weight="900" letter-spacing="-0.6" filter="url(#rbh-glow)">
+              <tspan fill="#E30613">R</tspan><tspan fill="#F97316">e</tspan><tspan fill="#FACC15">g</tspan><tspan fill="#22C55E">e</tspan><tspan fill="#0284C7">n</tspan><tspan fill="#1E3A8A">b</tspan><tspan fill="#7E22CE">o</tspan><tspan fill="#EC4899">o</tspan><tspan fill="#7E22CE">g</tspan><tspan fill="#4F46E5">h</tspan><tspan fill="#0284C7">u</tspan><tspan fill="#0284C7">i</tspan><tspan fill="#0284C7">s</tspan>
+            </text>
+
+            <!-- Onderregel: — aan zee — -->
+            <text x="144" y="118" text-anchor="middle" fill="#64748B" font-family="'Inter', system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1.2">— aan zee —</text>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">Regenbooghuis Oostende — Lotto Bingo</h1>
+          <p class="text-xs text-slate-300">Woensdag Trekkingen (1–45) • Eerste aan 10/10 wint!</p>
+        </div>
       </div>
+
       <div class="flex flex-wrap items-center gap-2">
         <nav class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
           <button onclick="setTab('stand')" id="tab-stand" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#FFD100] text-[#0F172A]">Tussenstand</button>
           <button onclick="setTab('trekking')" id="tab-trekking" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300">Trekking</button>
           <button onclick="setTab('spelers')" id="tab-spelers" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300">Spelers (<span id="badge-players">14</span>)</button>
         </nav>
+        <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Wissel tussen donkere en lichte weergave" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-100">☀️ Light</button>
         <button onclick="startNewRound()" class="px-3 py-2 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-xs sm:text-sm font-bold text-white">Nieuwe Ronde</button>
       </div>
     </div>
@@ -893,7 +164,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <span class="text-[11px] font-bold uppercase text-slate-400 block">Gevallen cijfers</span>
           <span id="stat-unique" class="text-base font-extrabold text-[#E30613]">25 / 45</span>
         </div>
-        <div id="stat-latest"><span class="text-[11px] font-bold uppercase text-slate-400 block">Laatste (2026-12-02)</span><span class="text-xs font-extrabold text-slate-800">8 - 15 - 25 - 28 - 41 - 42</span></div>
+        <div id="stat-latest"></div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="exportJSON()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">🔒 Back-up JSON</button>
@@ -909,7 +180,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Alle getrokken cijfers (klik op een bal om te filteren)</h2>
           <button id="clear-num-filter" onclick="selectedFilterNum=null; renderAll()" class="hidden text-xs font-bold text-[#E30613] underline">Filter wissen</button>
         </div>
-        <div id="all-balls-grid" class="flex flex-wrap gap-2"><button onclick="selectedFilterNum = (selectedFilterNum===4?null:4); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">4</button><button onclick="selectedFilterNum = (selectedFilterNum===5?null:5); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">5</button><button onclick="selectedFilterNum = (selectedFilterNum===6?null:6); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">6</button><button onclick="selectedFilterNum = (selectedFilterNum===7?null:7); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">7</button><button onclick="selectedFilterNum = (selectedFilterNum===8?null:8); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ring-2 ring-amber-400 ">8<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span></button><button onclick="selectedFilterNum = (selectedFilterNum===9?null:9); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">9</button><button onclick="selectedFilterNum = (selectedFilterNum===13?null:13); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">13</button><button onclick="selectedFilterNum = (selectedFilterNum===14?null:14); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">14</button><button onclick="selectedFilterNum = (selectedFilterNum===15?null:15); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ring-2 ring-amber-400 ">15<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span></button><button onclick="selectedFilterNum = (selectedFilterNum===16?null:16); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">16</button><button onclick="selectedFilterNum = (selectedFilterNum===17?null:17); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">17</button><button onclick="selectedFilterNum = (selectedFilterNum===19?null:19); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">19</button><button onclick="selectedFilterNum = (selectedFilterNum===25?null:25); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ring-2 ring-amber-400 ">25<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span></button><button onclick="selectedFilterNum = (selectedFilterNum===27?null:27); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">27</button><button onclick="selectedFilterNum = (selectedFilterNum===28?null:28); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ring-2 ring-amber-400 ">28<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span></button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===31?null:31); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">31</button><button onclick="selectedFilterNum = (selectedFilterNum===34?null:34); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">34</button><button onclick="selectedFilterNum = (selectedFilterNum===35?null:35); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">35</button><button onclick="selectedFilterNum = (selectedFilterNum===36?null:36); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">36</button><button onclick="selectedFilterNum = (selectedFilterNum===38?null:38); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">38</button><button onclick="selectedFilterNum = (selectedFilterNum===39?null:39); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">39</button><button onclick="selectedFilterNum = (selectedFilterNum===40?null:40); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow  ">40</button><button onclick="selectedFilterNum = (selectedFilterNum===41?null:41); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ring-2 ring-amber-400 ">41<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span></button><button onclick="selectedFilterNum = (selectedFilterNum===42?null:42); renderStandings()" class="relative w-9 h-9 rounded-full bg-[#E30613] text-white font-extrabold text-sm flex items-center justify-center shadow ring-2 ring-amber-400 ">42<span class="absolute -top-2 -right-2 bg-amber-300 text-slate-900 text-[8px] font-black px-1 rounded">NIEUW</span></button></div>
+        <div id="all-balls-grid" class="flex flex-wrap gap-2"></div>
       </div>
 
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
@@ -917,343 +188,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Tussenstand spelers</h2>
           <input id="player-search" type="text" placeholder="Zoek op naam speler..." oninput="renderStandings()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold w-full sm:w-56">
         </div>
-        <div id="standings-list" class="space-y-3">
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">1</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Tamtje</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+3 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">7 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 70%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031032023')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===10?null:10); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">10</button><button onclick="selectedFilterNum = (selectedFilterNum===20?null:20); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">20</button><button onclick="selectedFilterNum = (selectedFilterNum===25?null:25); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">25</button><button onclick="selectedFilterNum = (selectedFilterNum===28?null:28); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">28</button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===32?null:32); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">32</button><button onclick="selectedFilterNum = (selectedFilterNum===35?null:35); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">35</button><button onclick="selectedFilterNum = (selectedFilterNum===38?null:38); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">38</button><button onclick="selectedFilterNum = (selectedFilterNum===40?null:40); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">40</button><button onclick="selectedFilterNum = (selectedFilterNum===42?null:42); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">42</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">2</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Anick</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+1 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">7 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 70%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031400571')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===2?null:2); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">2</button><button onclick="selectedFilterNum = (selectedFilterNum===6?null:6); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">6</button><button onclick="selectedFilterNum = (selectedFilterNum===10?null:10); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">10</button><button onclick="selectedFilterNum = (selectedFilterNum===13?null:13); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">13</button><button onclick="selectedFilterNum = (selectedFilterNum===16?null:16); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">16</button><button onclick="selectedFilterNum = (selectedFilterNum===21?null:21); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">21</button><button onclick="selectedFilterNum = (selectedFilterNum===27?null:27); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">27</button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===36?null:36); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">36</button><button onclick="selectedFilterNum = (selectedFilterNum===41?null:41); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">41</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Liam</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+1 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">7 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 70%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031307267')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===6?null:6); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">6</button><button onclick="selectedFilterNum = (selectedFilterNum===7?null:7); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">7</button><button onclick="selectedFilterNum = (selectedFilterNum===10?null:10); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">10</button><button onclick="selectedFilterNum = (selectedFilterNum===16?null:16); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">16</button><button onclick="selectedFilterNum = (selectedFilterNum===26?null:26); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">26</button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===36?null:36); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">36</button><button onclick="selectedFilterNum = (selectedFilterNum===40?null:40); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">40</button><button onclick="selectedFilterNum = (selectedFilterNum===42?null:42); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">42</button><button onclick="selectedFilterNum = (selectedFilterNum===45?null:45); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">45</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">4</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Jo</span>
-                
-                
-                
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">7 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 70%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030863665')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===4?null:4); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">4</button><button onclick="selectedFilterNum = (selectedFilterNum===7?null:7); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">7</button><button onclick="selectedFilterNum = (selectedFilterNum===9?null:9); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">9</button><button onclick="selectedFilterNum = (selectedFilterNum===12?null:12); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">12</button><button onclick="selectedFilterNum = (selectedFilterNum===17?null:17); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">17</button><button onclick="selectedFilterNum = (selectedFilterNum===19?null:19); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">19</button><button onclick="selectedFilterNum = (selectedFilterNum===24?null:24); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">24</button><button onclick="selectedFilterNum = (selectedFilterNum===31?null:31); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">31</button><button onclick="selectedFilterNum = (selectedFilterNum===35?null:35); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">35</button><button onclick="selectedFilterNum = (selectedFilterNum===43?null:43); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">43</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">5</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Dieter</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+3 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030361034')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===8?null:8); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">8</button><button onclick="selectedFilterNum = (selectedFilterNum===10?null:10); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">10</button><button onclick="selectedFilterNum = (selectedFilterNum===15?null:15); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">15</button><button onclick="selectedFilterNum = (selectedFilterNum===22?null:22); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">22</button><button onclick="selectedFilterNum = (selectedFilterNum===23?null:23); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">23</button><button onclick="selectedFilterNum = (selectedFilterNum===26?null:26); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">26</button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===31?null:31); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">31</button><button onclick="selectedFilterNum = (selectedFilterNum===40?null:40); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">40</button><button onclick="selectedFilterNum = (selectedFilterNum===42?null:42); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">42</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">6</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Jan&amp;Nicole</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+2 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031189636')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===3?null:3); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">3</button><button onclick="selectedFilterNum = (selectedFilterNum===5?null:5); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">5</button><button onclick="selectedFilterNum = (selectedFilterNum===9?null:9); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">9</button><button onclick="selectedFilterNum = (selectedFilterNum===10?null:10); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">10</button><button onclick="selectedFilterNum = (selectedFilterNum===11?null:11); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">11</button><button onclick="selectedFilterNum = (selectedFilterNum===16?null:16); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">16</button><button onclick="selectedFilterNum = (selectedFilterNum===28?null:28); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">28</button><button onclick="selectedFilterNum = (selectedFilterNum===31?null:31); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">31</button><button onclick="selectedFilterNum = (selectedFilterNum===37?null:37); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">37</button><button onclick="selectedFilterNum = (selectedFilterNum===42?null:42); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">42</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">7</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Philip</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+2 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030432453')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===1?null:1); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">1</button><button onclick="selectedFilterNum = (selectedFilterNum===8?null:8); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">8</button><button onclick="selectedFilterNum = (selectedFilterNum===15?null:15); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">15</button><button onclick="selectedFilterNum = (selectedFilterNum===17?null:17); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">17</button><button onclick="selectedFilterNum = (selectedFilterNum===19?null:19); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">19</button><button onclick="selectedFilterNum = (selectedFilterNum===26?null:26); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">26</button><button onclick="selectedFilterNum = (selectedFilterNum===27?null:27); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">27</button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===44?null:44); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">44</button><button onclick="selectedFilterNum = (selectedFilterNum===45?null:45); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">45</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">8</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>S. Ronny</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+2 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031257582')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===2?null:2); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">2</button><button onclick="selectedFilterNum = (selectedFilterNum===6?null:6); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">6</button><button onclick="selectedFilterNum = (selectedFilterNum===10?null:10); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">10</button><button onclick="selectedFilterNum = (selectedFilterNum===11?null:11); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">11</button><button onclick="selectedFilterNum = (selectedFilterNum===15?null:15); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">15</button><button onclick="selectedFilterNum = (selectedFilterNum===17?null:17); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">17</button><button onclick="selectedFilterNum = (selectedFilterNum===27?null:27); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">27</button><button onclick="selectedFilterNum = (selectedFilterNum===28?null:28); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">28</button><button onclick="selectedFilterNum = (selectedFilterNum===30?null:30); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">30</button><button onclick="selectedFilterNum = (selectedFilterNum===44?null:44); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">44</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">9</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Jeffrey</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+1 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031489629')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===1?null:1); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">1</button><button onclick="selectedFilterNum = (selectedFilterNum===5?null:5); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">5</button><button onclick="selectedFilterNum = (selectedFilterNum===9?null:9); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">9</button><button onclick="selectedFilterNum = (selectedFilterNum===13?null:13); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">13</button><button onclick="selectedFilterNum = (selectedFilterNum===19?null:19); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">19</button><button onclick="selectedFilterNum = (selectedFilterNum===24?null:24); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">24</button><button onclick="selectedFilterNum = (selectedFilterNum===32?null:32); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">32</button><button onclick="selectedFilterNum = (selectedFilterNum===38?null:38); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">38</button><button onclick="selectedFilterNum = (selectedFilterNum===41?null:41); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">41</button><button onclick="selectedFilterNum = (selectedFilterNum===45?null:45); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">45</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">10</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Thiery</span>
-                
-                
-                <span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px]">+1 nieuw</span>
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031449580')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===3?null:3); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">3</button><button onclick="selectedFilterNum = (selectedFilterNum===6?null:6); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">6</button><button onclick="selectedFilterNum = (selectedFilterNum===11?null:11); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">11</button><button onclick="selectedFilterNum = (selectedFilterNum===19?null:19); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">19</button><button onclick="selectedFilterNum = (selectedFilterNum===22?null:22); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">22</button><button onclick="selectedFilterNum = (selectedFilterNum===24?null:24); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">24</button><button onclick="selectedFilterNum = (selectedFilterNum===31?null:31); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">31</button><button onclick="selectedFilterNum = (selectedFilterNum===35?null:35); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">35</button><button onclick="selectedFilterNum = (selectedFilterNum===39?null:39); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">39</button><button onclick="selectedFilterNum = (selectedFilterNum===42?null:42); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ring-2 ring-amber-400">42</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">11</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Edie</span>
-                
-                
-                
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030487839')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===1?null:1); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">1</button><button onclick="selectedFilterNum = (selectedFilterNum===4?null:4); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">4</button><button onclick="selectedFilterNum = (selectedFilterNum===7?null:7); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">7</button><button onclick="selectedFilterNum = (selectedFilterNum===12?null:12); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">12</button><button onclick="selectedFilterNum = (selectedFilterNum===16?null:16); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">16</button><button onclick="selectedFilterNum = (selectedFilterNum===21?null:21); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">21</button><button onclick="selectedFilterNum = (selectedFilterNum===24?null:24); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">24</button><button onclick="selectedFilterNum = (selectedFilterNum===35?null:35); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">35</button><button onclick="selectedFilterNum = (selectedFilterNum===39?null:39); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">39</button><button onclick="selectedFilterNum = (selectedFilterNum===40?null:40); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">40</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">12</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Facteur</span>
-                
-                
-                
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 60%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030983530')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===1?null:1); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">1</button><button onclick="selectedFilterNum = (selectedFilterNum===4?null:4); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">4</button><button onclick="selectedFilterNum = (selectedFilterNum===12?null:12); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">12</button><button onclick="selectedFilterNum = (selectedFilterNum===13?null:13); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">13</button><button onclick="selectedFilterNum = (selectedFilterNum===18?null:18); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">18</button><button onclick="selectedFilterNum = (selectedFilterNum===24?null:24); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">24</button><button onclick="selectedFilterNum = (selectedFilterNum===27?null:27); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">27</button><button onclick="selectedFilterNum = (selectedFilterNum===31?null:31); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">31</button><button onclick="selectedFilterNum = (selectedFilterNum===34?null:34); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">34</button><button onclick="selectedFilterNum = (selectedFilterNum===38?null:38); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">38</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">13</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Isabelle</span>
-                
-                
-                
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">4 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 40%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030928413')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===1?null:1); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">1</button><button onclick="selectedFilterNum = (selectedFilterNum===3?null:3); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">3</button><button onclick="selectedFilterNum = (selectedFilterNum===7?null:7); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">7</button><button onclick="selectedFilterNum = (selectedFilterNum===9?null:9); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">9</button><button onclick="selectedFilterNum = (selectedFilterNum===12?null:12); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">12</button><button onclick="selectedFilterNum = (selectedFilterNum===17?null:17); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">17</button><button onclick="selectedFilterNum = (selectedFilterNum===22?null:22); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">22</button><button onclick="selectedFilterNum = (selectedFilterNum===27?null:27); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">27</button><button onclick="selectedFilterNum = (selectedFilterNum===33?null:33); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">33</button><button onclick="selectedFilterNum = (selectedFilterNum===45?null:45); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">45</button>
-            </div>
-          </div>
-        </div>
-      
-        <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">14</span>
-            <div>
-              <div class="font-extrabold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
-                <span>Patje</span>
-                
-                
-                
-              </div>
-              <div class="text-[11px] font-bold text-slate-500 mt-0.5">3 / 10 goed</div>
-              <div class="w-28 bg-slate-200 rounded-full h-2 overflow-hidden mt-1">
-                <div class="h-full bg-[#E30613]" style="width: 30%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031113428')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="selectedFilterNum = (selectedFilterNum===24?null:24); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">24</button><button onclick="selectedFilterNum = (selectedFilterNum===26?null:26); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">26</button><button onclick="selectedFilterNum = (selectedFilterNum===29?null:29); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">29</button><button onclick="selectedFilterNum = (selectedFilterNum===33?null:33); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">33</button><button onclick="selectedFilterNum = (selectedFilterNum===34?null:34); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">34</button><button onclick="selectedFilterNum = (selectedFilterNum===36?null:36); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">36</button><button onclick="selectedFilterNum = (selectedFilterNum===39?null:39); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-[#E30613] text-white shadow ">39</button><button onclick="selectedFilterNum = (selectedFilterNum===43?null:43); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">43</button><button onclick="selectedFilterNum = (selectedFilterNum===44?null:44); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">44</button><button onclick="selectedFilterNum = (selectedFilterNum===45?null:45); renderStandings()" class="w-8 h-8 rounded-full text-xs font-extrabold flex items-center justify-center bg-white border border-slate-300 text-slate-700 ">45</button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <div id="standings-list" class="space-y-3"></div>
       </div>
 
       <div id="hof-section" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
@@ -1277,62 +212,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <span id="draw-count" class="text-[#E30613]">0 / 6 geselecteerd</span>
             </div>
           </div>
-          <div id="draw-picker" class="grid grid-cols-9 gap-1.5"><button type="button" onclick="toggleDrawNum(1)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">1</button><button type="button" onclick="toggleDrawNum(2)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">2</button><button type="button" onclick="toggleDrawNum(3)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">3</button><button type="button" onclick="toggleDrawNum(4)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">4</button><button type="button" onclick="toggleDrawNum(5)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">5</button><button type="button" onclick="toggleDrawNum(6)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">6</button><button type="button" onclick="toggleDrawNum(7)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">7</button><button type="button" onclick="toggleDrawNum(8)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">8</button><button type="button" onclick="toggleDrawNum(9)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">9</button><button type="button" onclick="toggleDrawNum(10)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">10</button><button type="button" onclick="toggleDrawNum(11)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">11</button><button type="button" onclick="toggleDrawNum(12)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">12</button><button type="button" onclick="toggleDrawNum(13)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">13</button><button type="button" onclick="toggleDrawNum(14)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">14</button><button type="button" onclick="toggleDrawNum(15)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">15</button><button type="button" onclick="toggleDrawNum(16)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">16</button><button type="button" onclick="toggleDrawNum(17)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">17</button><button type="button" onclick="toggleDrawNum(18)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">18</button><button type="button" onclick="toggleDrawNum(19)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">19</button><button type="button" onclick="toggleDrawNum(20)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">20</button><button type="button" onclick="toggleDrawNum(21)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">21</button><button type="button" onclick="toggleDrawNum(22)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">22</button><button type="button" onclick="toggleDrawNum(23)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">23</button><button type="button" onclick="toggleDrawNum(24)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">24</button><button type="button" onclick="toggleDrawNum(25)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">25</button><button type="button" onclick="toggleDrawNum(26)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">26</button><button type="button" onclick="toggleDrawNum(27)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">27</button><button type="button" onclick="toggleDrawNum(28)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">28</button><button type="button" onclick="toggleDrawNum(29)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">29</button><button type="button" onclick="toggleDrawNum(30)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">30</button><button type="button" onclick="toggleDrawNum(31)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">31</button><button type="button" onclick="toggleDrawNum(32)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">32</button><button type="button" onclick="toggleDrawNum(33)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">33</button><button type="button" onclick="toggleDrawNum(34)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">34</button><button type="button" onclick="toggleDrawNum(35)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">35</button><button type="button" onclick="toggleDrawNum(36)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">36</button><button type="button" onclick="toggleDrawNum(37)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">37</button><button type="button" onclick="toggleDrawNum(38)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">38</button><button type="button" onclick="toggleDrawNum(39)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">39</button><button type="button" onclick="toggleDrawNum(40)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">40</button><button type="button" onclick="toggleDrawNum(41)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">41</button><button type="button" onclick="toggleDrawNum(42)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">42</button><button type="button" onclick="toggleDrawNum(43)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">43</button><button type="button" onclick="toggleDrawNum(44)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">44</button><button type="button" onclick="toggleDrawNum(45)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">45</button></div>
+          <div id="draw-picker" class="grid grid-cols-9 gap-1.5"></div>
         </div>
         <button onclick="saveDraw()" class="w-full py-2.5 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-white font-extrabold text-sm">Trekking Opslaan</button>
       </div>
 
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
         <h2 class="text-base font-extrabold mb-3">Ingevoerde trekkingen</h2>
-        <div id="draws-history" class="space-y-2.5">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #6 • 2026-12-02</div>
-            <div class="flex flex-wrap gap-1.5"><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">8</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">15</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">25</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">28</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">41</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">42</span></div>
-          </div>
-          <button onclick="deleteDraw('d_1796256399966')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-        </div>
-      
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #5 • 2026-11-25</div>
-            <div class="flex flex-wrap gap-1.5"><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">4</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">19</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">27</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">28</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">31</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">39</span></div>
-          </div>
-          <button onclick="deleteDraw('d_1796030715772')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-        </div>
-      
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #4 • 2026-11-18</div>
-            <div class="flex flex-wrap gap-1.5"><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">4</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">6</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">16</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">30</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">36</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">39</span></div>
-          </div>
-          <button onclick="deleteDraw('d_1796030672477')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-        </div>
-      
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #3 • 2026-11-11</div>
-            <div class="flex flex-wrap gap-1.5"><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">5</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">6</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">8</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">9</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">16</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">31</span></div>
-          </div>
-          <button onclick="deleteDraw('d_1796030642296')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-        </div>
-      
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #2 • 2026-11-04</div>
-            <div class="flex flex-wrap gap-1.5"><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">13</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">14</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">25</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">27</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">35</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">40</span></div>
-          </div>
-          <button onclick="deleteDraw('d_1796030594693')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-        </div>
-      
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-700 mb-1.5">Trekking #1 • 2026-10-28</div>
-            <div class="flex flex-wrap gap-1.5"><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">4</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">7</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">9</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">17</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">34</span><span class="w-7 h-7 rounded-full bg-[#E30613] text-white text-xs font-extrabold flex items-center justify-center">38</span></div>
-          </div>
-          <button onclick="deleteDraw('d_1796030294323')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-        </div>
-      </div>
+        <div id="draws-history" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -1358,7 +245,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <button type="button" onclick="pickRandom10()" class="text-xs font-extrabold text-emerald-700 underline">10 willekeurig</button>
             </div>
           </div>
-          <div id="player-picker" class="grid grid-cols-9 gap-1.5"><button type="button" onclick="togglePlayerNum(1)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">1</button><button type="button" onclick="togglePlayerNum(2)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">2</button><button type="button" onclick="togglePlayerNum(3)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">3</button><button type="button" onclick="togglePlayerNum(4)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">4</button><button type="button" onclick="togglePlayerNum(5)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">5</button><button type="button" onclick="togglePlayerNum(6)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">6</button><button type="button" onclick="togglePlayerNum(7)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">7</button><button type="button" onclick="togglePlayerNum(8)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">8</button><button type="button" onclick="togglePlayerNum(9)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">9</button><button type="button" onclick="togglePlayerNum(10)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">10</button><button type="button" onclick="togglePlayerNum(11)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">11</button><button type="button" onclick="togglePlayerNum(12)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">12</button><button type="button" onclick="togglePlayerNum(13)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">13</button><button type="button" onclick="togglePlayerNum(14)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">14</button><button type="button" onclick="togglePlayerNum(15)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">15</button><button type="button" onclick="togglePlayerNum(16)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">16</button><button type="button" onclick="togglePlayerNum(17)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">17</button><button type="button" onclick="togglePlayerNum(18)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">18</button><button type="button" onclick="togglePlayerNum(19)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">19</button><button type="button" onclick="togglePlayerNum(20)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">20</button><button type="button" onclick="togglePlayerNum(21)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">21</button><button type="button" onclick="togglePlayerNum(22)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">22</button><button type="button" onclick="togglePlayerNum(23)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">23</button><button type="button" onclick="togglePlayerNum(24)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">24</button><button type="button" onclick="togglePlayerNum(25)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">25</button><button type="button" onclick="togglePlayerNum(26)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">26</button><button type="button" onclick="togglePlayerNum(27)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">27</button><button type="button" onclick="togglePlayerNum(28)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">28</button><button type="button" onclick="togglePlayerNum(29)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">29</button><button type="button" onclick="togglePlayerNum(30)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">30</button><button type="button" onclick="togglePlayerNum(31)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">31</button><button type="button" onclick="togglePlayerNum(32)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">32</button><button type="button" onclick="togglePlayerNum(33)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">33</button><button type="button" onclick="togglePlayerNum(34)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">34</button><button type="button" onclick="togglePlayerNum(35)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">35</button><button type="button" onclick="togglePlayerNum(36)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">36</button><button type="button" onclick="togglePlayerNum(37)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">37</button><button type="button" onclick="togglePlayerNum(38)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">38</button><button type="button" onclick="togglePlayerNum(39)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">39</button><button type="button" onclick="togglePlayerNum(40)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">40</button><button type="button" onclick="togglePlayerNum(41)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">41</button><button type="button" onclick="togglePlayerNum(42)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">42</button><button type="button" onclick="togglePlayerNum(43)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">43</button><button type="button" onclick="togglePlayerNum(44)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">44</button><button type="button" onclick="togglePlayerNum(45)" class="ball-btn h-9 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800">45</button></div>
+          <div id="player-picker" class="grid grid-cols-9 gap-1.5"></div>
         </div>
         <button onclick="savePlayer()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">Definitief Doorgeven (Vastzetten)</button>
       </div>
@@ -1368,173 +255,46 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <h2 class="text-base font-extrabold">Deelnemende kaarten</h2>
           <button onclick="openRegSettings()" class="text-xs font-extrabold text-emerald-700 underline">Inschrijfperiode instellen</button>
         </div>
-        <div id="players-manage-list" class="space-y-2">
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Dieter <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">8 • 10 • 15 • 22 • 23 • 26 • 30 • 31 • 40 • 42</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030361034')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796030361034')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Philip <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">1 • 8 • 15 • 17 • 19 • 26 • 27 • 30 • 44 • 45</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030432453')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796030432453')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Edie <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">1 • 4 • 7 • 12 • 16 • 21 • 24 • 35 • 39 • 40</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030487839')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796030487839')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Jo <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">4 • 7 • 9 • 12 • 17 • 19 • 24 • 31 • 35 • 43</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030863665')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796030863665')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Isabelle <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">1 • 3 • 7 • 9 • 12 • 17 • 22 • 27 • 33 • 45</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030928413')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796030928413')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Facteur <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">1 • 4 • 12 • 13 • 18 • 24 • 27 • 31 • 34 • 38</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796030983530')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796030983530')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Tamtje <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">10 • 20 • 25 • 28 • 30 • 32 • 35 • 38 • 40 • 42</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031032023')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031032023')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Patje <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">24 • 26 • 29 • 33 • 34 • 36 • 39 • 43 • 44 • 45</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031113428')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031113428')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Jan&amp;Nicole <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">3 • 5 • 9 • 10 • 11 • 16 • 28 • 31 • 37 • 42</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031189636')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031189636')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">S. Ronny <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">2 • 6 • 10 • 11 • 15 • 17 • 27 • 28 • 30 • 44</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031257582')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031257582')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Liam <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">6 • 7 • 10 • 16 • 26 • 30 • 36 • 40 • 42 • 45</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031307267')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031307267')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Anick <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">2 • 6 • 10 • 13 • 16 • 21 • 27 • 30 • 36 • 41</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031400571')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031400571')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Thiery <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">3 • 6 • 11 • 19 • 22 • 24 • 31 • 35 • 39 • 42</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031449580')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031449580')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      
-        <div class="p-3 rounded-xl border bg-slate-50 border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-slate-900">Jeffrey <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Vastgezet</span></div>
-            <div class="text-[11px] font-bold text-slate-500 mt-0.5">1 • 5 • 9 • 13 • 19 • 24 • 32 • 38 • 41 • 45</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="editPlayerPaidDate('p_1796031489629')" title="Klik om de einddatum beveiligd aan te passen" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-extrabold hover:opacity-90 bg-white text-slate-600 border-slate-300">🔒 Doe mee tot: —</button>
-            <button onclick="deletePlayer('p_1796031489629')" class="text-xs font-bold text-slate-400 hover:text-[#E30613]">Wis</button>
-          </div>
-        </div>
-      </div>
+        <div id="players-manage-list" class="space-y-2"></div>
       </div>
     </section>
   </main>
 
   <script>
     const STORAGE_KEY = 'regenbooghuis_lotto_bingo_v1';
+    const THEME_KEY = 'regenbooghuis_theme';
     const ADMIN_PIN = '112233';
     /* DEFAULT_STATE_START */
-    const DEFAULT_STATE = {"app":"Regenbooghuis Oostende - Lotto Bingo","exportedAt":"2026-12-03T01:09:45.426Z","players":[{"id":"p_1796030361034","name":"Dieter","numbers":[8,10,15,22,23,26,30,31,40,42],"paidUntil":""},{"id":"p_1796030432453","name":"Philip","numbers":[1,8,15,17,19,26,27,30,44,45],"paidUntil":""},{"id":"p_1796030487839","name":"Edie","numbers":[1,4,7,12,16,21,24,35,39,40],"paidUntil":""},{"id":"p_1796030863665","name":"Jo","numbers":[4,7,9,12,17,19,24,31,35,43],"paidUntil":""},{"id":"p_1796030928413","name":"Isabelle","numbers":[1,3,7,9,12,17,22,27,33,45],"paidUntil":""},{"id":"p_1796030983530","name":"Facteur","numbers":[1,4,12,13,18,24,27,31,34,38],"paidUntil":""},{"id":"p_1796031032023","name":"Tamtje","numbers":[10,20,25,28,30,32,35,38,40,42],"paidUntil":""},{"id":"p_1796031113428","name":"Patje","numbers":[24,26,29,33,34,36,39,43,44,45],"paidUntil":""},{"id":"p_1796031189636","name":"Jan&Nicole","numbers":[3,5,9,10,11,16,28,31,37,42],"paidUntil":""},{"id":"p_1796031257582","name":"S. Ronny","numbers":[2,6,10,11,15,17,27,28,30,44],"paidUntil":""},{"id":"p_1796031307267","name":"Liam","numbers":[6,7,10,16,26,30,36,40,42,45],"paidUntil":""},{"id":"p_1796031400571","name":"Anick","numbers":[2,6,10,13,16,21,27,30,36,41],"paidUntil":""},{"id":"p_1796031449580","name":"Thiery","numbers":[3,6,11,19,22,24,31,35,39,42],"paidUntil":""},{"id":"p_1796031489629","name":"Jeffrey","numbers":[1,5,9,13,19,24,32,38,41,45],"paidUntil":""}],"draws":[{"id":"d_1796030294323","date":"2026-10-28","numbers":[4,7,9,17,34,38]},{"id":"d_1796030594693","date":"2026-11-04","numbers":[13,14,25,27,35,40]},{"id":"d_1796030642296","date":"2026-11-11","numbers":[5,6,8,9,16,31]},{"id":"d_1796030672477","date":"2026-11-18","numbers":[4,6,16,30,36,39]},{"id":"d_1796030715772","date":"2026-11-25","numbers":[4,19,27,28,31,39]},{"id":"d_1796256399966","date":"2026-12-02","numbers":[8,15,25,28,41,42]}],"hallOfFame":[],"registration":{"open":false,"deadline":""}};
+    const DEFAULT_STATE = {"app":"Regenbooghuis Oostende - Lotto Bingo","exportedAt":"2026-12-07T15:58:08.552Z","players":[{"id":"p_1796030361034","name":"Dieter","numbers":[8,10,15,22,23,26,30,31,40,42],"paidUntil":"2027-03-03"},{"id":"p_1796030432453","name":"Philip","numbers":[1,8,15,17,19,26,27,30,44,45],"paidUntil":"2027-03-03"},{"id":"p_1796030487839","name":"Edie","numbers":[1,4,7,12,16,21,24,35,39,40],"paidUntil":""},{"id":"p_1796030863665","name":"Jo","numbers":[4,7,9,12,17,19,24,31,35,43],"paidUntil":""},{"id":"p_1796030928413","name":"Isabelle","numbers":[1,3,7,9,12,17,22,27,33,45],"paidUntil":""},{"id":"p_1796030983530","name":"Facteur","numbers":[1,4,12,13,18,24,27,31,34,38],"paidUntil":""},{"id":"p_1796031032023","name":"Tamtje","numbers":[10,20,25,28,30,32,35,38,40,42],"paidUntil":""},{"id":"p_1796031113428","name":"Patje","numbers":[24,26,29,33,34,36,39,43,44,45],"paidUntil":""},{"id":"p_1796031189636","name":"Jan&Nicole","numbers":[3,5,9,10,11,16,28,31,37,42],"paidUntil":""},{"id":"p_1796031257582","name":"S. Ronny","numbers":[2,6,10,11,15,17,27,28,30,44],"paidUntil":""},{"id":"p_1796031307267","name":"Liam","numbers":[6,7,10,16,26,30,36,40,42,45],"paidUntil":""},{"id":"p_1796031400571","name":"Anick","numbers":[2,6,10,13,16,21,27,30,36,41],"paidUntil":""},{"id":"p_1796031449580","name":"Thiery","numbers":[3,6,11,19,22,24,31,35,39,42],"paidUntil":""},{"id":"p_1796031489629","name":"Jeffrey","numbers":[1,5,9,13,19,24,32,38,41,45],"paidUntil":""}],"draws":[{"id":"d_1796030294323","date":"2026-10-28","numbers":[4,7,9,17,34,38]},{"id":"d_1796030594693","date":"2026-11-04","numbers":[13,14,25,27,35,40]},{"id":"d_1796030642296","date":"2026-11-11","numbers":[5,6,8,9,16,31]},{"id":"d_1796030672477","date":"2026-11-18","numbers":[4,6,16,30,36,39]},{"id":"d_1796030715772","date":"2026-11-25","numbers":[4,19,27,28,31,39]},{"id":"d_1796256399966","date":"2026-12-02","numbers":[8,15,25,28,41,42]}],"hallOfFame":[],"registration":{"open":false,"deadline":""}};
     /* DEFAULT_STATE_END */
 
-    let localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    function applyTheme(theme) {
+      const isDark = theme !== 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark', isDark);
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) {
+        btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      }
+    }
+
+    function toggleTheme() {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      const nextTheme = currentlyDark ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, nextTheme);
+      applyTheme(nextTheme);
+    }
+
+    // Initialiseer standaard op 'dark' (tenzij gebruiker eerder 'light' koos)
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+    let localSaved = null;
+    try {
+      localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (e) {
+      localSaved = null;
+    }
+
     let state = (localSaved && localSaved.exportedAt && localSaved.exportedAt > DEFAULT_STATE.exportedAt)
       ? localSaved
       : JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2053,7 +813,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     document.getElementById('draw-date').value = todayISO();
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
     renderAll();
   </script>
-
-</body></html>
+</body>
+</html>
