@@ -1215,10 +1215,18 @@
       if (!requireToken()) return;
       askConfirm({
         title: 'Nieuwe Ronde starten',
-        msg: 'Alle huidige trekkingen én alle spelers worden gewist. De winnaars van de bingo (10/10) gaan naar de Eregalerij.',
+        msg: 'Eerst wordt een kopie van deze ronde bewaard in de map "archief" op GitHub. Daarna worden alle trekkingen én alle spelers gewist. De winnaars van de bingo (10/10) gaan naar de Eregalerij.',
         needPin: true,
         showReg: true,
-        onConfirm: () => {
+        onConfirm: async () => {
+          const open = document.getElementById('modal-reg-check').checked;
+          const deadline = document.getElementById('modal-reg-time').value;
+          let archiveName = null;
+          try {
+            archiveName = await archiveCurrentRound();
+          } catch (e) {
+            return toast('Kopie bewaren mislukt: ' + (e && e.message ? e.message : 'geen verbinding') + ' De nieuwe ronde is niet gestart.');
+          }
           const info = getBingoInfo();
           if (info) {
             state.hallOfFame = state.hallOfFame || [];
@@ -1231,11 +1239,9 @@
           }
           state.draws = [];
           state.players = [];
-          const open = document.getElementById('modal-reg-check').checked;
-          const deadline = document.getElementById('modal-reg-time').value;
           state.registration = { open, deadline };
           persist();
-          toast('Nieuwe ronde gestart!');
+          toast(archiveName ? 'Nieuwe ronde gestart! De vorige ronde staat in de map "archief" op GitHub.' : 'Nieuwe ronde gestart!');
         }
       });
     }
@@ -1453,6 +1459,26 @@
       } finally {
         publishing = false;
       }
+    }
+
+    // Bewaart een kopie van de huidige ronde als apart bestand in de map "archief" van de repository
+    async function archiveCurrentRound() {
+      if (!state.players.length && !state.draws.length) return null;
+      const dates = state.draws.map(d => d.date).sort();
+      const label = dates.length ? `${dates[0]}_tot_${dates[dates.length - 1]}` : todayISO();
+      const base = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/`;
+      let name = `archief/ronde-${label}.json`;
+      const exists = await fetch(`${base}${name}?ref=${GH.branch}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+      if (exists.status === 200) name = name.replace('.json', `-${Date.now()}.json`);
+      else if (exists.status !== 404) throw await ghError(exists);
+      const snapshot = Object.assign({}, state, { archivedAt: new Date().toISOString() });
+      const put = await fetch(base + name, {
+        method: 'PUT',
+        headers: ghHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ message: 'Archief ronde ' + label, content: b64(JSON.stringify(snapshot, null, 2)), branch: GH.branch })
+      });
+      if (!put.ok) throw await ghError(put);
+      return name;
     }
 
     function linkGitHub() {
