@@ -132,7 +132,7 @@
         </div>
 
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight">Regenbooghuis Oostende — Lotto Bingo</h1>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">Regenbooghuis Oostende — Lotto Bingo <span id="app-version" class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 align-middle">v1</span></h1>
           <p class="text-xs text-slate-300">Woensdag Trekkingen (1–45) • Wie 10/10 heeft deelt de pot!</p>
         </div>
       </div>
@@ -162,7 +162,7 @@
         <span class="bg-[#FFD100] text-[#0F172A] text-[10px] font-black uppercase px-2 py-0.5 rounded-full">Inschrijven Geopend</span>
         <p id="reg-banner-text" class="text-xs sm:text-sm font-bold mt-1"></p>
       </div>
-      <button onclick="setTab('spelers')" class="px-4 py-2 rounded-xl bg-white text-emerald-900 text-xs sm:text-sm font-extrabold">Mijn 10 nummers doorgeven</button>
+      <button type="button" onclick="openPlayerEntry()" class="px-5 py-2.5 rounded-xl bg-[#FFD100] hover:bg-amber-300 text-[#0F172A] text-xs sm:text-sm font-black shadow-md transition">✏️ Naam &amp; 10 nummers invullen</button>
     </div>
 
     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
@@ -250,6 +250,9 @@
           <h2 class="text-base font-extrabold">Speler &amp; 10 cijfers toevoegen</h2>
           <button onclick="toggleAdminUnlock()" id="admin-unlock-btn" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">Beheerder: ontgrendelen</button>
         </div>
+        <div id="player-reg-notice" class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-950">
+          ⚠️ Let op: je kunt je 10 nummers tijdens de inschrijfperiode <strong>maar één keer doorgeven</strong>. Na bevestigen staan ze definitief vast en kun je ze niet meer wijzigen!
+        </div>
         <div>
           <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Naam deelnemer</label>
           <input type="text" id="player-name" placeholder="Bijv. Jan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
@@ -288,8 +291,9 @@
     const GH = { owner: '1DieterDC', repo: 'regenbooghuis-lotto-bingo', branch: 'main', path: 'data.json' };
     const THEME_KEY = 'regenbooghuis_theme';
     const ADMIN_PIN = '112233';
+    const SELF_REG_KEY = 'regenbooghuis_self_registered_round';
     /* DEFAULT_STATE_START */
-    const DEFAULT_STATE = {"app":"Regenbooghuis Oostende - Lotto Bingo","exportedAt":"2026-12-24T12:26:46.297Z","players":[{"id":"p_1796030361034","name":"Dieter","numbers":[8,10,15,22,23,26,30,31,40,42],"paidUntil":"2027-03-03"},{"id":"p_1796030432453","name":"Philip","numbers":[1,8,15,17,19,26,27,30,44,45],"paidUntil":"2027-03-03"},{"id":"p_1796030487839","name":"Edie","numbers":[1,4,7,12,16,21,24,35,39,40],"paidUntil":""},{"id":"p_1796030863665","name":"Jo","numbers":[4,7,9,12,17,19,24,31,35,43],"paidUntil":""},{"id":"p_1796030928413","name":"Isabelle","numbers":[1,3,7,9,12,17,22,27,33,45],"paidUntil":""},{"id":"p_1796030983530","name":"Facteur","numbers":[1,4,12,13,18,24,27,31,34,38],"paidUntil":""},{"id":"p_1796031032023","name":"Tamtje","numbers":[10,20,25,28,30,32,35,38,40,42],"paidUntil":""},{"id":"p_1796031113428","name":"Patje","numbers":[24,26,29,33,34,36,39,43,44,45],"paidUntil":""},{"id":"p_1796031189636","name":"Jan&Nicole","numbers":[3,5,9,10,11,16,28,31,37,42],"paidUntil":""},{"id":"p_1796031257582","name":"S. Ronny","numbers":[2,6,10,11,15,17,27,28,30,44],"paidUntil":""},{"id":"p_1796031307267","name":"Liam","numbers":[6,7,10,16,26,30,36,40,42,45],"paidUntil":""},{"id":"p_1796031400571","name":"Anick","numbers":[2,6,10,13,16,21,27,30,36,41],"paidUntil":""},{"id":"p_1796031449580","name":"Thiery","numbers":[3,6,11,19,22,24,31,35,39,42],"paidUntil":""},{"id":"p_1796031489629","name":"Jeffrey","numbers":[1,5,9,13,19,24,32,38,41,45],"paidUntil":""}],"draws":[{"id":"d_1796030294323","date":"2026-10-28","numbers":[4,7,9,17,34,38]},{"id":"d_1796030594693","date":"2026-11-04","numbers":[13,14,25,27,35,40]},{"id":"d_1796030642296","date":"2026-11-11","numbers":[5,6,8,9,16,31]},{"id":"d_1796030672477","date":"2026-11-18","numbers":[4,6,16,30,36,39]},{"id":"d_1796030715772","date":"2026-11-25","numbers":[4,19,27,28,31,39]},{"id":"d_1796256399966","date":"2026-12-02","numbers":[8,15,25,28,41,42]},{"id":"d_1796844629972","date":"2026-12-09","numbers":[7,8,12,28,29,43]},{"id":"d_1797464702848","date":"2026-12-16","numbers":[6,7,19,20,37,42]},{"id":"d_1798062240318","date":"2026-12-23","numbers":[5,16,17,18,36,38]}],"hallOfFame":[],"registration":{"open":false,"deadline":""}};
+    const DEFAULT_STATE = {"app":"Regenbooghuis Oostende - Lotto Bingo","version":1,"exportedAt":"2026-12-24T12:26:46.297Z","players":[{"id":"p_1796030361034","name":"Dieter","numbers":[8,10,15,22,23,26,30,31,40,42],"paidUntil":"2027-03-03"},{"id":"p_1796030432453","name":"Philip","numbers":[1,8,15,17,19,26,27,30,44,45],"paidUntil":"2027-03-03"},{"id":"p_1796030487839","name":"Edie","numbers":[1,4,7,12,16,21,24,35,39,40],"paidUntil":""},{"id":"p_1796030863665","name":"Jo","numbers":[4,7,9,12,17,19,24,31,35,43],"paidUntil":""},{"id":"p_1796030928413","name":"Isabelle","numbers":[1,3,7,9,12,17,22,27,33,45],"paidUntil":""},{"id":"p_1796030983530","name":"Facteur","numbers":[1,4,12,13,18,24,27,31,34,38],"paidUntil":""},{"id":"p_1796031032023","name":"Tamtje","numbers":[10,20,25,28,30,32,35,38,40,42],"paidUntil":""},{"id":"p_1796031113428","name":"Patje","numbers":[24,26,29,33,34,36,39,43,44,45],"paidUntil":""},{"id":"p_1796031189636","name":"Jan&Nicole","numbers":[3,5,9,10,11,16,28,31,37,42],"paidUntil":""},{"id":"p_1796031257582","name":"S. Ronny","numbers":[2,6,10,11,15,17,27,28,30,44],"paidUntil":""},{"id":"p_1796031307267","name":"Liam","numbers":[6,7,10,16,26,30,36,40,42,45],"paidUntil":""},{"id":"p_1796031400571","name":"Anick","numbers":[2,6,10,13,16,21,27,30,36,41],"paidUntil":""},{"id":"p_1796031449580","name":"Thiery","numbers":[3,6,11,19,22,24,31,35,39,42],"paidUntil":""},{"id":"p_1796031489629","name":"Jeffrey","numbers":[1,5,9,13,19,24,32,38,41,45],"paidUntil":""}],"draws":[{"id":"d_1796030294323","date":"2026-10-28","numbers":[4,7,9,17,34,38]},{"id":"d_1796030594693","date":"2026-11-04","numbers":[13,14,25,27,35,40]},{"id":"d_1796030642296","date":"2026-11-11","numbers":[5,6,8,9,16,31]},{"id":"d_1796030672477","date":"2026-11-18","numbers":[4,6,16,30,36,39]},{"id":"d_1796030715772","date":"2026-11-25","numbers":[4,19,27,28,31,39]},{"id":"d_1796256399966","date":"2026-12-02","numbers":[8,15,25,28,41,42]},{"id":"d_1796844629972","date":"2026-12-09","numbers":[7,8,12,28,29,43]},{"id":"d_1797464702848","date":"2026-12-16","numbers":[6,7,19,20,37,42]},{"id":"d_1798062240318","date":"2026-12-23","numbers":[5,16,17,18,36,38]}],"hallOfFame":[],"registration":{"open":false,"deadline":""}};
     /* DEFAULT_STATE_END */
 
     function applyTheme(theme) {
@@ -321,8 +325,8 @@
     }
 
     // Niet-gepubliceerde wijzigingen van de beheerder (enkel op een toestel met GitHub-sleutel)
+    // Niet-gepubliceerde wijzigingen van de beheerder (of lokale testwijzigingen)
     function loadDraft() {
-      if (!hasToken()) return null;
       try {
         const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
         if (d && d.dirty && validState(d.state)) return d;
@@ -446,6 +450,7 @@
     }
 
     function buildSelfUpdatingHTML(sourceHtml) {
+      state.version = (Number(state.version) || 1) + 1;
       state.exportedAt = new Date().toISOString();
       const freshStateJson = JSON.stringify(state);
       const markerRegex = /\/\* DEFAULT_STATE_START \*\/[\s\S]*?\/\* DEFAULT_STATE_END \*\//;
@@ -476,7 +481,8 @@
             a.href = URL.createObjectURL(blob);
             a.download = 'index.html';
             a.click();
-            toast('Bijgewerkte index.html gedownload!');
+            renderAll();
+            toast(`Bijgewerkte index.html (v${state.version}) gedownload!`);
           } catch (e) {
             toast('Kon index.html niet opbouwen.');
           }
@@ -520,6 +526,15 @@
           ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#FFD100] text-[#0F172A]'
           : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300';
       });
+    }
+
+    function openPlayerEntry() {
+      setTab('spelers');
+      const nameInput = document.getElementById('player-name');
+      if (nameInput) {
+        nameInput.focus();
+        nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
 
     function renderPickers() {
@@ -567,7 +582,6 @@
     }
 
     function saveDraw() {
-      if (!requireToken()) return;
       if (getBingoInfo()) return toast('Er is al een bingo! Start eerst een nieuwe ronde.');
       const date = document.getElementById('draw-date').value;
       if (!date || drawSelection.size !== 6) return toast('Kies een datum en exact 6 cijfers.');
@@ -589,7 +603,6 @@
     }
 
     function deleteDraw(id) {
-      if (!requireToken()) return;
       askConfirm({
         title: 'Trekking verwijderen',
         msg: 'Weet je zeker dat je deze trekking wilt verwijderen?',
@@ -603,30 +616,36 @@
     }
 
     function savePlayer() {
-      if (!requireToken()) return;
-      if (!isRegOpen() && !adminUnlocked) {
+      const open = isRegOpen();
+      if (!open && !adminUnlocked) {
         return toast('Inschrijven is gesloten. Ontgrendel eerst als beheerder.');
+      }
+      if (!adminUnlocked && localStorage.getItem(SELF_REG_KEY) === 'yes') {
+        return toast('Je hebt voor deze ronde al één keer je nummers doorgegeven.');
       }
       const name = document.getElementById('player-name').value.trim();
       const paidUntil = document.getElementById('player-paid-until').value || '';
       if (!name || playerSelection.size !== 10) return toast('Vul een naam in en kies exact 10 cijfers.');
+      if (!adminUnlocked && state.players.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) {
+        return toast('Deze naam is al ingeschreven en kan niet gewijzigd worden.');
+      }
       const nums = [...playerSelection].sort((a,b)=>a-b);
       askConfirm({
         title: 'Kaart definitief vastzetten',
-        msg: `Speler: ${name}\nNummers: ${nums.join(', ')}${paidUntil ? `\nDoe mee tot: ${formatDateNL(paidUntil)}` : ''}\n\nNa bevestigen staan je nummers vast!`,
+        msg: `Speler: ${name}\nNummers: ${nums.join(', ')}${paidUntil ? `\nDoe mee tot: ${formatDateNL(paidUntil)}` : ''}\n\n⚠️ Let op: na bevestigen staan je nummers definitief vast en kun je ze niet meer wijzigen!`,
         onConfirm: () => {
           state.players.push({ id: 'p_' + Date.now(), name, numbers: nums, paidUntil });
+          if (!adminUnlocked) localStorage.setItem(SELF_REG_KEY, 'yes');
           document.getElementById('player-name').value = '';
           document.getElementById('player-paid-until').value = '';
           playerSelection.clear();
           persist();
-          toast(`${name} is toegevoegd!`);
+          toast(`${name} is definitief toegevoegd!`);
         }
       });
     }
 
     function deletePlayer(id) {
-      if (!requireToken()) return;
       askConfirm({
         title: 'Speler verwijderen',
         msg: 'Deze speler en kaart verwijderen?',
@@ -658,7 +677,6 @@
     }
 
     function openRegSettings() {
-      if (!requireToken()) return;
       askConfirm({
         title: 'Inschrijfperiode instellen',
         msg: 'Stel een deadline in waarbinnen spelers hun 10 nummers eenmalig kunnen doorgeven.',
@@ -668,6 +686,7 @@
           const open = document.getElementById('modal-reg-check').checked;
           const deadline = document.getElementById('modal-reg-time').value;
           state.registration = { open, deadline };
+          if (open) localStorage.removeItem(SELF_REG_KEY);
           persist();
           toast(open ? 'Inschrijfperiode geopend!' : 'Inschrijfperiode gesloten.');
         }
@@ -675,20 +694,24 @@
     }
 
     function startNewRound() {
-      if (!requireToken()) return;
+      const hasGH = hasToken();
       askConfirm({
         title: 'Nieuwe Ronde starten',
-        msg: 'Eerst wordt een kopie van deze ronde bewaard in de map "archief" op GitHub. Daarna worden alle trekkingen én alle spelers gewist. De winnaars van de bingo (10/10) gaan naar de Eregalerij.',
+        msg: (hasGH
+          ? 'Eerst wordt een kopie van deze ronde bewaard in de map "archief" op GitHub. Daarna worden alle trekkingen én alle spelers gewist. De winnaars van de bingo (10/10) gaan naar de Eregalerij.'
+          : 'Lokaal testen (geen GitHub gekoppeld): alle trekkingen en spelers worden lokaal gewist en een nieuwe inschrijfperiode wordt gestart.'),
         needPin: true,
         showReg: true,
         onConfirm: async () => {
           const open = document.getElementById('modal-reg-check').checked;
           const deadline = document.getElementById('modal-reg-time').value;
           let archiveName = null;
-          try {
-            archiveName = await archiveCurrentRound();
-          } catch (e) {
-            return toast('Kopie bewaren mislukt: ' + (e && e.message ? e.message : 'geen verbinding') + ' De nieuwe ronde is niet gestart.');
+          if (hasGH) {
+            try {
+              archiveName = await archiveCurrentRound();
+            } catch (e) {
+              return toast('Kopie bewaren mislukt: ' + (e && e.message ? e.message : 'geen verbinding') + ' De nieuwe ronde is niet gestart.');
+            }
           }
           const info = getBingoInfo();
           if (info) {
@@ -703,8 +726,11 @@
           state.draws = [];
           state.players = [];
           state.registration = { open, deadline };
+          localStorage.removeItem(SELF_REG_KEY);
           persist();
-          toast(archiveName ? 'Nieuwe ronde gestart! De vorige ronde staat in de map "archief" op GitHub.' : 'Nieuwe ronde gestart!');
+          toast(archiveName
+            ? 'Nieuwe ronde gestart! De vorige ronde staat in de map "archief" op GitHub.'
+            : 'Nieuwe ronde gestart (lokaal)! Je kunt nu zelf testen.');
         }
       });
     }
@@ -723,9 +749,7 @@
     function renderStandings() {
       const allDrawn = getDrawnSet();
       const latest = state.draws[state.draws.length - 1];
-      // Verzamel alle cijfers die al in eerdere trekkingen (voor de laatste) waren gevallen
       const previousDrawn = new Set(state.draws.slice(0, -1).flatMap(d => d.numbers));
-      // Enkel cijfers uit de laatste trekking die nog NIET eerder zijn uitgekomen tellen als nieuw
       const latestSet = new Set(latest ? latest.numbers.filter(n => !previousDrawn.has(n)) : []);
       const q = document.getElementById('player-search').value.trim().toLowerCase();
 
@@ -737,19 +761,11 @@
       }).join('') || '<span class="text-xs text-slate-400">Nog geen cijfers getrokken.</span>';
 
       const missingNums = Array.from({length: 45}, (_, i) => i + 1).filter(n => !allDrawn.has(n));
-      const missingCountEl = document.getElementById('missing-count');
-      if (missingCountEl) {
-        missingCountEl.textContent = `${missingNums.length} over`;
-      }
-      const missingGridEl = document.getElementById('missing-balls-grid');
-      if (missingGridEl) {
-        missingGridEl.innerHTML = missingNums.length
-          ? missingNums.map(n => {
-              const sel = selectedFilterNum === n;
-              return `<button type="button" onclick="selectedFilterNum = (selectedFilterNum===${n}?null:${n}); renderStandings()" title="Filter spelers met nummer ${n}" class="ball-btn w-9 h-9 rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-extrabold text-sm flex items-center justify-center ${sel ? 'ring-4 ring-[#E30613] scale-110' : 'hover:bg-slate-100 dark:hover:bg-slate-700'}">${n}</button>`;
-            }).join('')
-          : '<span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Alle cijfers zijn minstens één keer getrokken!</span>';
-      }
+      document.getElementById('missing-count').textContent = `${missingNums.length} over`;
+      document.getElementById('missing-balls-grid').innerHTML = missingNums.map(n => {
+        const sel = selectedFilterNum === n;
+        return `<button onclick="selectedFilterNum = (selectedFilterNum===${n}?null:${n}); renderStandings()" class="w-9 h-9 rounded-full bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-sm flex items-center justify-center hover:bg-slate-200 ${sel ? 'ring-4 ring-[#FFD100] scale-110' : ''}">${n}</button>`;
+      }).join('') || '<span class="text-xs text-emerald-600 font-bold">Alle 45 cijfers zijn al minstens één keer gevallen!</span>';
 
       const ranked = getRankedPlayers(allDrawn, latestSet)
         .filter(p => (!q || p.name.toLowerCase().includes(q)) && (!selectedFilterNum || p.numbers.includes(selectedFilterNum)));
@@ -799,13 +815,16 @@
     }
 
     function renderAll() {
+      const verEl = document.getElementById('app-version');
+      if (verEl) verEl.textContent = `v${state.version || 1}`;
+
       const open = isRegOpen();
       const banner = document.getElementById('reg-banner');
-      banner.classList.toggle('hidden', !(open && hasToken()));
+      banner.classList.toggle('hidden', !open);
       if (open) {
         document.getElementById('reg-banner-text').textContent = state.registration.deadline
-          ? `Geef nu zelf jouw 10 geluksgetallen door (sluit op ${state.registration.deadline.replace('T', ' om ')})!`
-          : 'Geef nu zelf jouw 10 geluksgetallen door!';
+          ? `Geef nu zelf jouw 10 geluksgetallen door (sluit op ${state.registration.deadline.replace('T', ' om ')}). Let op: eenmaal ingegeven kan je niet meer wijzigen!`
+          : 'Geef nu zelf jouw 10 geluksgetallen door. Let op: eenmaal ingegeven kan je niet meer wijzigen!';
       }
 
       document.getElementById('admin-unlock-btn').textContent = adminUnlocked ? 'Beheerder: ontgrendeld' : 'Beheerder: ontgrendelen';
@@ -874,7 +893,7 @@
         <div class="text-xs font-semibold mt-1 opacity-80">Behaald in de trekking van ${formatDateNL(info.draw.date)}. Start een nieuwe ronde om opnieuw te beginnen.</div>`;
     }
 
-    // --- PUBLICEREN VIA GITHUB ---
+    // --- GITHUB PUBLICEREN ---
     const ghApi = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
     const b64 = str => btoa(unescape(encodeURIComponent(str)));
     const unb64 = b => decodeURIComponent(escape(atob(b.replace(/\n/g, ''))));
@@ -892,7 +911,7 @@
       let detail = '';
       try { detail = (await res.json()).message || ''; } catch (e) {}
       if (res.status === 401) return new Error('De GitHub-sleutel is ongeldig of verlopen. Koppel opnieuw.');
-      if (res.status === 403 || res.status === 404) return new Error('Geen schrijfrechten op de repository. Controleer de sleutel (Contents: Read and write).');
+      if (res.status === 403 || res.status === 404) return new Error('Geen schrijfrechten op de repository.');
       if (res.status === 409 || res.status === 422) return new Error('Er is tegelijk iets gewijzigd. Probeer het nog eens.');
       return new Error('GitHub-fout ' + res.status + (detail ? ': ' + detail : ''));
     }
@@ -913,7 +932,7 @@
               publishing = false;
               return askConfirm({
                 title: 'Nieuwere versie online',
-                msg: 'Er is intussen een andere versie gepubliceerd (vanaf een ander toestel). Wil je die overschrijven met jouw versie?',
+                msg: 'Er is intussen een andere versie gepubliceerd. Wil je die overschrijven met jouw versie?',
                 onConfirm: () => publishToGitHub(true)
               });
             }
@@ -936,7 +955,7 @@
         renderAll();
         toast('Gepubliceerd! Binnen ongeveer een minuut ziet iedereen de nieuwe stand.');
       } catch (e) {
-        toast(e && e.message ? e.message : 'Publiceren mislukt. Controleer je internetverbinding.');
+        toast(e && e.message ? e.message : 'Publiceren mislukt.');
       } finally {
         publishing = false;
       }
