@@ -50,8 +50,8 @@
   <!-- Hoofdmodal -->
   <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">🔒 Bijgewerkte index.html downloaden</h3>
-      <p id="modal-msg" class="text-sm text-slate-600 mt-1.5 whitespace-pre-line">Voer de beheerderspincode in om het bijgewerkte bestand te downloaden.</p>
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">🔒 Bevestigen</h3>
+      <p id="modal-msg" class="text-sm text-slate-600 mt-1.5 whitespace-pre-line"></p>
       <div id="modal-date-box" class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hidden">
         <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Doe mee tot en met (laat leeg om te wissen)</label>
         <input type="date" id="modal-paid-date" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold">
@@ -83,8 +83,8 @@
   <header class="bg-[#0F172A] text-white border-b-4 border-[#FFD100] sticky top-0 z-30 shadow-md">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- Witte afgeronde logo-badge met ingebedde haarscherpe SVG -->
-        <div class="logo-badge bg-white px-2.5 py-1.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center" title="ontmoetingscentrum Regenbooghuis — aan zee —">
+        <!-- Witte afgeronde logo-badge met ingebedde haarscherpe SVG en link -->
+        <a href="https://www.regenbooghuisaanzee.be/" target="_blank" rel="noopener noreferrer" class="logo-badge bg-white px-2.5 py-1.5 rounded-xl shadow-sm shrink-0 flex items-center justify-center hover:opacity-90 transition cursor-pointer" title="Bezoek de website van ontmoetingscentrum Regenbooghuis aan zee">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 155" class="h-10 sm:h-11 w-auto block" role="img" aria-label="ontmoetingscentrum Regenbooghuis — aan zee —">
             <defs>
               <filter id="rbh-glow" x="-15%" y="-15%" width="130%" height="130%">
@@ -129,7 +129,7 @@
             <!-- Onderregel: — aan zee — -->
             <text x="144" y="118" text-anchor="middle" fill="#64748B" font-family="'Inter', system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="1.2">— aan zee —</text>
           </svg>
-        </div>
+        </a>
 
         <div>
           <h1 class="text-base sm:text-lg font-extrabold leading-tight">Regenbooghuis Oostende — Lotto Bingo <span id="app-version" class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 align-middle">v1</span></h1>
@@ -150,12 +150,7 @@
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
-    <div id="publish-bar" hidden class="bg-amber-50 border border-amber-300 rounded-2xl p-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs sm:text-sm font-bold text-amber-950">Er zijn wijzigingen die nog niet voor iedereen zichtbaar zijn.</p>
-        <button onclick="publishToGitHub()" class="px-4 py-2 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-xs sm:text-sm font-extrabold text-white">Publiceer voor iedereen</button>
-      </div>
-    </div>
+    <div id="publish-bar" hidden class="bg-amber-50 border border-amber-300 rounded-2xl p-4"></div>
 
     <div id="reg-banner" class="hidden bg-emerald-600 text-white rounded-2xl p-4 shadow flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -313,7 +308,6 @@
       applyTheme(nextTheme);
     }
 
-    // Initialiseer standaard op 'dark' (tenzij gebruiker eerder 'light' koos)
     applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
     function hasToken() { return !!localStorage.getItem(TOKEN_KEY); }
@@ -324,8 +318,6 @@
       return false;
     }
 
-    // Niet-gepubliceerde wijzigingen van de beheerder (enkel op een toestel met GitHub-sleutel)
-    // Niet-gepubliceerde wijzigingen van de beheerder (of lokale testwijzigingen)
     function loadDraft() {
       try {
         const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
@@ -338,7 +330,7 @@
       return null;
     }
 
-    let remoteBase = DEFAULT_STATE.exportedAt;   // versie van data.json waarop onze gegevens gebaseerd zijn
+    let remoteBase = DEFAULT_STATE.exportedAt;
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     const startDraft = loadDraft();
     if (startDraft) {
@@ -410,7 +402,6 @@
       );
     }
 
-    // Eerste trekking waarin minstens één speler alle 10 cijfers heeft; die winnaars delen de pot
     function getBingoInfo() {
       const seen = new Set();
       for (let i = 0; i < state.draws.length; i++) {
@@ -423,30 +414,58 @@
 
     function askConfirm({ title, msg, needPin = false, showReg = false, showDate = false, showToken = false, initialDate = '', onConfirm }) {
       const ov = document.getElementById('modal-overlay');
+      const pinInput = document.getElementById('modal-pin');
+      const tokenInput = document.getElementById('modal-token');
+
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-msg').textContent = msg;
       document.getElementById('modal-pin-box').classList.toggle('hidden', !needPin);
       document.getElementById('modal-reg-box').classList.toggle('hidden', !showReg);
       document.getElementById('modal-date-box').classList.toggle('hidden', !showDate);
       document.getElementById('modal-token-box').classList.toggle('hidden', !showToken);
-      document.getElementById('modal-token').value = '';
+      tokenInput.value = '';
       if (showDate) document.getElementById('modal-paid-date').value = initialDate || '';
-      document.getElementById('modal-pin').value = '';
+      pinInput.value = '';
       document.getElementById('modal-pin-err').classList.add('hidden');
       ov.classList.remove('hidden'); ov.classList.add('flex');
 
-      const close = () => { ov.classList.add('hidden'); ov.classList.remove('flex'); };
-      document.getElementById('modal-cancel').onclick = close;
-      document.getElementById('modal-ok').onclick = () => {
-        if (needPin && document.getElementById('modal-pin').value !== ADMIN_PIN) {
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          confirm();
+        }
+      };
+
+      const close = () => {
+        document.removeEventListener('keydown', onKey);
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+      };
+
+      const confirm = () => {
+        if (needPin && pinInput.value !== ADMIN_PIN) {
           document.getElementById('modal-pin-err').classList.remove('hidden');
+          pinInput.focus();
+          pinInput.select();
           return;
         }
         const pickedDate = showDate ? document.getElementById('modal-paid-date').value : null;
-        const pickedToken = showToken ? document.getElementById('modal-token').value.trim() : null;
+        const pickedToken = showToken ? tokenInput.value.trim() : null;
         close();
         onConfirm(pickedDate, pickedToken);
       };
+
+      document.addEventListener('keydown', onKey);
+      document.getElementById('modal-cancel').onclick = close;
+      document.getElementById('modal-ok').onclick = confirm;
+
+      setTimeout(() => {
+        if (showToken) tokenInput.focus();
+        else if (needPin) pinInput.focus();
+      }, 50);
     }
 
     function buildSelfUpdatingHTML(sourceHtml) {
@@ -467,22 +486,46 @@
       return sourceHtml.replace(fallbackRegex, `const DEFAULT_STATE = ${freshStateJson};`);
     }
 
+    async function fetchCleanSourceHTML() {
+      try {
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          const url = location.href.split('#')[0].split('?')[0];
+          const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const html = await res.text();
+            if (html.includes('DEFAULT_STATE')) return { html, isClean: true };
+          }
+        }
+      } catch (e) {
+        // Negeer en val terug op outerHTML
+      }
+      return {
+        html: '<!DOCTYPE html>\n' + document.documentElement.outerHTML,
+        isClean: false
+      };
+    }
+
     function downloadUpdatedIndexHTML() {
       askConfirm({
         title: '🔒 Bijgewerkte index.html downloaden',
         msg: 'Voer de beheerderspincode in om het bijgewerkte bestand te downloaden.',
         needPin: true,
-        onConfirm: () => {
-          const currentDocHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        onConfirm: async () => {
           try {
-            const updated = buildSelfUpdatingHTML(currentDocHtml);
-            const blob = new Blob([updated], { type: 'text/html' });
+            const { html: sourceHtml, isClean } = await fetchCleanSourceHTML();
+            const updated = buildSelfUpdatingHTML(sourceHtml);
+            const blob = new Blob([updated], { type: 'text/html;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'index.html';
             a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
             renderAll();
-            toast(`Bijgewerkte index.html (v${state.version}) gedownload!`);
+            toast(
+              isClean
+                ? `Schone index.html (v${state.version}) gedownload!`
+                : `index.html (v${state.version}) gedownload (lokaal geopend: fallback gebruikt).`
+            );
           } catch (e) {
             toast('Kon index.html niet opbouwen.');
           }
@@ -491,6 +534,14 @@
     }
 
     // --- BINGO LOGICA ---
+    function getCurrentRoundId() {
+      if (!state.registration) state.registration = { open: false, deadline: '' };
+      if (!state.registration.roundId) {
+        state.registration.roundId = 'r_' + (state.draws.length ? state.draws[0].date : (state.exportedAt || '1'));
+      }
+      return state.registration.roundId;
+    }
+
     function editPlayerPaidDate(id) {
       if (!requireToken()) return;
       const player = state.players.find(p => p.id === id);
@@ -620,7 +671,7 @@
       if (!open && !adminUnlocked) {
         return toast('Inschrijven is gesloten. Ontgrendel eerst als beheerder.');
       }
-      if (!adminUnlocked && localStorage.getItem(SELF_REG_KEY) === 'yes') {
+      if (!adminUnlocked && localStorage.getItem(SELF_REG_KEY) === getCurrentRoundId()) {
         return toast('Je hebt voor deze ronde al één keer je nummers doorgegeven.');
       }
       const name = document.getElementById('player-name').value.trim();
@@ -635,7 +686,7 @@
         msg: `Speler: ${name}\nNummers: ${nums.join(', ')}${paidUntil ? `\nDoe mee tot: ${formatDateNL(paidUntil)}` : ''}\n\n⚠️ Let op: na bevestigen staan je nummers definitief vast en kun je ze niet meer wijzigen!`,
         onConfirm: () => {
           state.players.push({ id: 'p_' + Date.now(), name, numbers: nums, paidUntil });
-          if (!adminUnlocked) localStorage.setItem(SELF_REG_KEY, 'yes');
+          if (!adminUnlocked) localStorage.setItem(SELF_REG_KEY, getCurrentRoundId());
           document.getElementById('player-name').value = '';
           document.getElementById('player-paid-until').value = '';
           playerSelection.clear();
@@ -685,7 +736,11 @@
         onConfirm: () => {
           const open = document.getElementById('modal-reg-check').checked;
           const deadline = document.getElementById('modal-reg-time').value;
-          state.registration = { open, deadline };
+          state.registration = {
+            open,
+            deadline,
+            roundId: open ? 'r_' + Date.now() : (state.registration?.roundId || '')
+          };
           if (open) localStorage.removeItem(SELF_REG_KEY);
           persist();
           toast(open ? 'Inschrijfperiode geopend!' : 'Inschrijfperiode gesloten.');
@@ -725,7 +780,11 @@
           }
           state.draws = [];
           state.players = [];
-          state.registration = { open, deadline };
+          state.registration = {
+            open,
+            deadline,
+            roundId: 'r_' + Date.now()
+          };
           localStorage.removeItem(SELF_REG_KEY);
           persist();
           toast(archiveName
@@ -895,8 +954,17 @@
 
     // --- GITHUB PUBLICEREN ---
     const ghApi = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
-    const b64 = str => btoa(unescape(encodeURIComponent(str)));
-    const unb64 = b => decodeURIComponent(escape(atob(b.replace(/\n/g, ''))));
+    const b64 = (str) => {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    };
+    const unb64 = (b) => {
+      const binary = atob(b.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    };
     let publishing = false;
 
     function ghHeaders(extra = {}) {
@@ -919,6 +987,11 @@
     async function publishToGitHub(force = false) {
       if (!requireToken() || publishing) return;
       publishing = true;
+      const barBtn = document.querySelector('#publish-bar button[onclick="publishToGitHub()"]');
+      if (barBtn) {
+        barBtn.disabled = true;
+        barBtn.textContent = 'Bezig met publiceren...';
+      }
       try {
         let sha;
         const g = await fetch(`${ghApi}?ref=${GH.branch}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
@@ -930,6 +1003,10 @@
             try { remote = JSON.parse(unb64(info.content)); } catch (e) {}
             if (remote && remote.exportedAt && remote.exportedAt !== remoteBase) {
               publishing = false;
+              if (barBtn) {
+                barBtn.disabled = false;
+                barBtn.textContent = 'Publiceer voor iedereen';
+              }
               return askConfirm({
                 title: 'Nieuwere versie online',
                 msg: 'Er is intussen een andere versie gepubliceerd. Wil je die overschrijven met jouw versie?',
@@ -953,15 +1030,18 @@
         localStorage.removeItem(DRAFT_KEY);
         localStorage.removeItem(STORAGE_KEY);
         renderAll();
-        toast('Gepubliceerd! Binnen ongeveer een minuut ziet iedereen de nieuwe stand.');
+        toast('Gepubliceerd! De nieuwe stand staat direct online.');
       } catch (e) {
         toast(e && e.message ? e.message : 'Publiceren mislukt.');
       } finally {
         publishing = false;
+        if (barBtn) {
+          barBtn.disabled = false;
+          barBtn.textContent = 'Publiceer voor iedereen';
+        }
       }
     }
 
-    // Bewaart een kopie van de huidige ronde als apart bestand in de map "archief" van de repository
     async function archiveCurrentRound() {
       if (!state.players.length && !state.draws.length) return null;
       const dates = state.draws.map(d => d.date).sort();
@@ -1020,23 +1100,73 @@
       });
     }
 
-    function renderPublishBar() {
-      document.getElementById('publish-bar').hidden = !(hasToken() && loadDraft());
-      document.getElementById('link-github-btn').textContent = hasToken() ? '🔒 GitHub: gekoppeld' : '🔒 GitHub koppelen';
+    function discardDraft() {
+      askConfirm({
+        title: 'Lokale wijzigingen verwijderen',
+        msg: 'Weet je zeker dat je alle niet-gepubliceerde wijzigingen op dit toestel wilt wissen en terugkeren naar de online versie?',
+        onConfirm: () => {
+          localStorage.removeItem(DRAFT_KEY);
+          localStorage.removeItem(STORAGE_KEY);
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          remoteBase = DEFAULT_STATE.exportedAt;
+          loadRemote();
+          renderAll();
+          toast('Lokale wijzigingen verwijderd.');
+        }
+      });
     }
 
-    // Haal de gedeelde gegevens (data.json in de repository) op, zodat iedereen dezelfde stand ziet
+    function renderPublishBar() {
+      const bar = document.getElementById('publish-bar');
+      const linked = hasToken();
+      const hasDraft = !!loadDraft();
+
+      document.getElementById('link-github-btn').textContent = linked
+        ? '🔒 GitHub: gekoppeld'
+        : '🔒 GitHub koppelen';
+
+      bar.hidden = !hasDraft;
+      if (!hasDraft) return;
+
+      if (linked) {
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs sm:text-sm font-bold text-amber-950">Er zijn wijzigingen die nog niet voor iedereen zichtbaar zijn.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="discardDraft()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-amber-300 text-xs sm:text-sm font-bold text-amber-950">Terugzetten</button>
+              <button type="button" onclick="publishToGitHub()" class="px-4 py-2 rounded-xl bg-[#E30613] hover:bg-[#B8000B] text-xs sm:text-sm font-extrabold text-white">Publiceer voor iedereen</button>
+            </div>
+          </div>`;
+      } else {
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs sm:text-sm font-bold text-amber-950">Let op: je hebt lokale wijzigingen die nog niet online staan (geen GitHub gekoppeld).</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="discardDraft()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-amber-300 text-xs sm:text-sm font-bold text-amber-950">Wis lokaal</button>
+              <button type="button" onclick="linkGitHub()" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-xs sm:text-sm font-extrabold text-white">🔒 GitHub koppelen</button>
+            </div>
+          </div>`;
+      }
+    }
+
     async function loadRemote() {
-      try {
-        const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!r.ok) return;
-        const remote = await r.json();
-        if (!validState(remote)) return;
-        if (loadDraft()) return;
-        state = remote;
-        remoteBase = remote.exportedAt || remoteBase;
-        renderAll();
-      } catch (e) { /* offline of lokaal geopend: ingebouwde gegevens blijven staan */ }
+      const urls = [
+        `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/${GH.path}?t=${Date.now()}`,
+        `data.json?t=${Date.now()}`
+      ];
+      for (const url of urls) {
+        try {
+          const r = await fetch(url, { cache: 'no-store' });
+          if (!r.ok) continue;
+          const remote = await r.json();
+          if (!validState(remote)) continue;
+          if (loadDraft()) return;
+          state = remote;
+          remoteBase = remote.exportedAt || remoteBase;
+          renderAll();
+          return;
+        } catch (e) { /* probeer volgende bron */ }
+      }
     }
 
     function exportJSON() {
